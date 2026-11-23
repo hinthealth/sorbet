@@ -23,228 +23,156 @@ ClassDef{
             name = <D <U <assignTemp>> $2>
           }
           rhs = Send{
-            flags = {privateOk}
-            recv = Self
-            fun = <U foo>
+            flags = {}
+            recv = ConstantLit{
+              symbol = (class ::<Magic>)
+              orig = nullptr
+            }
+            fun = <U <pattern-snapshot>>
             block = nullptr
-            pos_args = 0
+            pos_args = 1
             args = [
+              Send{
+                flags = {privateOk}
+                recv = Self
+                fun = <U foo>
+                block = nullptr
+                pos_args = 0
+                args = [
+                ]
+              }
             ]
           }
         }
       ],
       expr = If{
         cond = Send{
-          flags = {rewriterSynthesized}
-          recv = Send{
-            flags = {}
-            recv = ConstantLit{
-              symbol = (module ::T)
-              orig = nullptr
-            }
-            fun = <U unsafe>
-            block = nullptr
-            pos_args = 1
-            args = [
-              ConstantLit{
-                symbol = (module ::Kernel)
-                orig = nullptr
-              }
-            ]
+          flags = {}
+          recv = UnresolvedIdent{
+            kind = Local
+            name = <U lvar>
           }
-          fun = <U raise>
+          fun = <U ===>
           block = nullptr
           pos_args = 1
           args = [
-            Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+            UnresolvedIdent{
+              kind = Local
+              name = <D <U <assignTemp>> $2>
+            }
           ]
         }
         thenp = Literal{ value = "Has the same value as the preexisting variable `x`" }
         elsep = If{
           cond = Send{
-            flags = {rewriterSynthesized}
-            recv = Send{
-              flags = {}
-              recv = ConstantLit{
-                symbol = (module ::T)
-                orig = nullptr
-              }
-              fun = <U unsafe>
-              block = nullptr
-              pos_args = 1
-              args = [
-                ConstantLit{
-                  symbol = (module ::Kernel)
-                  orig = nullptr
-                }
-              ]
+            flags = {}
+            recv = UnresolvedIdent{
+              kind = Instance
+              name = <U @ivar>
             }
-            fun = <U raise>
+            fun = <U ===>
             block = nullptr
             pos_args = 1
             args = [
-              Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+              UnresolvedIdent{
+                kind = Local
+                name = <D <U <assignTemp>> $2>
+              }
             ]
           }
           thenp = Literal{ value = "Has the same value as `@ivar`" }
           elsep = If{
             cond = Send{
-              flags = {rewriterSynthesized}
-              recv = Send{
-                flags = {}
-                recv = ConstantLit{
-                  symbol = (module ::T)
-                  orig = nullptr
-                }
-                fun = <U unsafe>
-                block = nullptr
-                pos_args = 1
-                args = [
-                  ConstantLit{
-                    symbol = (module ::Kernel)
-                    orig = nullptr
-                  }
-                ]
+              flags = {}
+              recv = UnresolvedIdent{
+                kind = Class
+                name = <U @@cvar>
               }
-              fun = <U raise>
+              fun = <U ===>
               block = nullptr
               pos_args = 1
               args = [
-                Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+                UnresolvedIdent{
+                  kind = Local
+                  name = <D <U <assignTemp>> $2>
+                }
               ]
             }
             thenp = Literal{ value = "Has the same value as `@@cvar`" }
             elsep = If{
               cond = Send{
-                flags = {rewriterSynthesized}
-                recv = Send{
-                  flags = {}
-                  recv = ConstantLit{
-                    symbol = (module ::T)
-                    orig = nullptr
-                  }
-                  fun = <U unsafe>
-                  block = nullptr
-                  pos_args = 1
-                  args = [
-                    ConstantLit{
-                      symbol = (module ::Kernel)
-                      orig = nullptr
-                    }
-                  ]
+                flags = {}
+                recv = UnresolvedIdent{
+                  kind = Global
+                  name = <U $global>
                 }
-                fun = <U raise>
+                fun = <U ===>
                 block = nullptr
                 pos_args = 1
                 args = [
-                  Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+                  UnresolvedIdent{
+                    kind = Local
+                    name = <D <U <assignTemp>> $2>
+                  }
                 ]
               }
               thenp = Literal{ value = "Has the same value as `$global`" }
               elsep = If{
                 cond = Send{
-                  flags = {rewriterSynthesized}
+                  flags = {}
                   recv = Send{
                     flags = {}
-                    recv = ConstantLit{
-                      symbol = (module ::T)
-                      orig = nullptr
-                    }
-                    fun = <U unsafe>
+                    recv = Literal{ value = 1 }
+                    fun = <U +>
                     block = nullptr
                     pos_args = 1
                     args = [
-                      ConstantLit{
-                        symbol = (module ::Kernel)
-                        orig = nullptr
-                      }
+                      Literal{ value = 2 }
                     ]
                   }
-                  fun = <U raise>
+                  fun = <U ===>
                   block = nullptr
                   pos_args = 1
                   args = [
-                    Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+                    UnresolvedIdent{
+                      kind = Local
+                      name = <D <U <assignTemp>> $2>
+                    }
                   ]
                 }
                 thenp = Literal{ value = "Has the same value as `1 + 2`" }
                 elsep = If{
-                  cond = Send{
-                    flags = {rewriterSynthesized}
-                    recv = Send{
-                      flags = {}
-                      recv = ConstantLit{
-                        symbol = (module ::T)
-                        orig = nullptr
-                      }
-                      fun = <U unsafe>
-                      block = nullptr
-                      pos_args = 1
-                      args = [
-                        ConstantLit{
-                          symbol = (module ::Kernel)
-                          orig = nullptr
-                        }
-                      ]
-                    }
-                    fun = <U raise>
-                    block = nullptr
-                    pos_args = 1
-                    args = [
-                      Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                    ]
-                  }
-                  thenp = InsSeq{
+                  cond = InsSeq{
                     stats = [
                       Assign{
                         lhs = UnresolvedIdent{
                           kind = Local
                           name = <U x>
                         }
-                        rhs = Send{
-                          flags = {rewriterSynthesized}
-                          recv = Send{
-                            flags = {}
-                            recv = ConstantLit{
-                              symbol = (module ::T)
-                              orig = nullptr
-                            }
-                            fun = <U unsafe>
-                            block = nullptr
-                            pos_args = 1
-                            args = [
-                              ConstantLit{
-                                symbol = (module ::Kernel)
-                                orig = nullptr
-                              }
-                            ]
-                          }
-                          fun = <U raise>
-                          block = nullptr
-                          pos_args = 1
-                          args = [
-                            Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                          ]
+                        rhs = UnresolvedIdent{
+                          kind = Local
+                          name = <D <U <assignTemp>> $2>
                         }
                       }
                     ],
-                    expr = Send{
-                      flags = {}
-                      recv = ConstantLit{
-                        symbol = (class ::<Magic>)
-                        orig = nullptr
-                      }
-                      fun = <U <string-interpolate>>
-                      block = nullptr
-                      pos_args = 2
-                      args = [
-                        Literal{ value = "Some other value: " }
-                        UnresolvedIdent{
-                          kind = Local
-                          name = <U x>
-                        }
-                      ]
+                    expr = Literal{ value = true }
+                  }
+                  thenp = Send{
+                    flags = {}
+                    recv = ConstantLit{
+                      symbol = (class ::<Magic>)
+                      orig = nullptr
                     }
+                    fun = <U <string-interpolate>>
+                    block = nullptr
+                    pos_args = 2
+                    args = [
+                      Literal{ value = "Some other value: " }
+                      UnresolvedIdent{
+                        kind = Local
+                        name = <U x>
+                      }
+                    ]
                   }
                   elsep = Send{
                     flags = {rewriterSynthesized}
@@ -256,7 +184,13 @@ ClassDef{
                     block = nullptr
                     pos_args = 1
                     args = [
-                      Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+                      UnresolvedConstantLit{
+                        cnst = <C <U NoMatchingPatternError>>
+                        scope = ConstantLit{
+                          symbol = (class ::<root>)
+                          orig = nullptr
+                        }
+                      }
                     ]
                   }
                 }

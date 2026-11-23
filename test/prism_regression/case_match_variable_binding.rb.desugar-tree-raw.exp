@@ -23,77 +23,232 @@ ClassDef{
             name = <D <U <assignTemp>> $2>
           }
           rhs = Send{
-            flags = {privateOk}
-            recv = Self
-            fun = <U foo>
+            flags = {}
+            recv = ConstantLit{
+              symbol = (class ::<Magic>)
+              orig = nullptr
+            }
+            fun = <U <pattern-snapshot>>
             block = nullptr
-            pos_args = 0
+            pos_args = 1
             args = [
+              Send{
+                flags = {privateOk}
+                recv = Self
+                fun = <U foo>
+                block = nullptr
+                pos_args = 0
+                args = [
+                ]
+              }
             ]
           }
         }
       ],
       expr = If{
-        cond = Send{
-          flags = {rewriterSynthesized}
-          recv = Send{
-            flags = {}
-            recv = ConstantLit{
-              symbol = (module ::T)
-              orig = nullptr
-            }
-            fun = <U unsafe>
-            block = nullptr
-            pos_args = 1
-            args = [
-              ConstantLit{
-                symbol = (module ::Kernel)
-                orig = nullptr
-              }
-            ]
-          }
-          fun = <U raise>
-          block = nullptr
-          pos_args = 1
-          args = [
-            Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-          ]
-        }
-        thenp = InsSeq{
+        cond = InsSeq{
           stats = [
             Assign{
               lhs = UnresolvedIdent{
                 kind = Local
-                name = <U x>
+                name = <D <U <pattern-array>> $21>
               }
               rhs = Send{
-                flags = {rewriterSynthesized}
-                recv = Send{
-                  flags = {}
-                  recv = ConstantLit{
-                    symbol = (module ::T)
-                    orig = nullptr
-                  }
-                  fun = <U unsafe>
-                  block = nullptr
-                  pos_args = 1
-                  args = [
-                    ConstantLit{
-                      symbol = (module ::Kernel)
-                      orig = nullptr
-                    }
-                  ]
+                flags = {}
+                recv = ConstantLit{
+                  symbol = (class ::<Magic>)
+                  orig = nullptr
                 }
-                fun = <U raise>
+                fun = <U <pattern-deconstruct>>
                 block = nullptr
-                pos_args = 1
+                pos_args = 2
                 args = [
-                  Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+                  UnresolvedIdent{
+                    kind = Local
+                    name = <D <U <assignTemp>> $2>
+                  }
+                  UnresolvedIdent{
+                    kind = Local
+                    name = <D <U <assignTemp>> $2>
+                  }
                 ]
               }
             }
           ],
-          expr = Send{
+          expr = If{
+            cond = Send{
+              flags = {}
+              recv = Send{
+                flags = {}
+                recv = UnresolvedIdent{
+                  kind = Local
+                  name = <D <U <pattern-array>> $21>
+                }
+                fun = <U length>
+                block = nullptr
+                pos_args = 0
+                args = [
+                ]
+              }
+              fun = <U ==>
+              block = nullptr
+              pos_args = 1
+              args = [
+                Literal{ value = 1 }
+              ]
+            }
+            thenp = InsSeq{
+              stats = [
+                Assign{
+                  lhs = UnresolvedIdent{
+                    kind = Local
+                    name = <D <U <pattern-value>> $22>
+                  }
+                  rhs = Send{
+                    flags = {}
+                    recv = ConstantLit{
+                      symbol = (class ::<Magic>)
+                      orig = nullptr
+                    }
+                    fun = <U <pattern-element>>
+                    block = nullptr
+                    pos_args = 2
+                    args = [
+                      UnresolvedIdent{
+                        kind = Local
+                        name = <D <U <pattern-array>> $21>
+                      }
+                      Literal{ value = 0 }
+                    ]
+                  }
+                }
+              ],
+              expr = InsSeq{
+                stats = [
+                  Assign{
+                    lhs = UnresolvedIdent{
+                      kind = Local
+                      name = <U x>
+                    }
+                    rhs = UnresolvedIdent{
+                      kind = Local
+                      name = <D <U <pattern-value>> $22>
+                    }
+                  }
+                ],
+                expr = Literal{ value = true }
+              }
+            }
+            elsep = EmptyTree
+          }
+        }
+        thenp = Send{
+          flags = {}
+          recv = ConstantLit{
+            symbol = (class ::<Magic>)
+            orig = nullptr
+          }
+          fun = <U <string-interpolate>>
+          block = nullptr
+          pos_args = 2
+          args = [
+            Literal{ value = "An Array-like thing that only contains " }
+            UnresolvedIdent{
+              kind = Local
+              name = <U x>
+            }
+          ]
+        }
+        elsep = If{
+          cond = InsSeq{
+            stats = [
+              Assign{
+                lhs = UnresolvedIdent{
+                  kind = Local
+                  name = <D <U <pattern-hash>> $19>
+                }
+                rhs = Send{
+                  flags = {}
+                  recv = ConstantLit{
+                    symbol = (class ::<Magic>)
+                    orig = nullptr
+                  }
+                  fun = <U <pattern-deconstruct-keys>>
+                  block = nullptr
+                  pos_args = 2
+                  args = [
+                    UnresolvedIdent{
+                      kind = Local
+                      name = <D <U <assignTemp>> $2>
+                    }
+                    UnresolvedIdent{
+                      kind = Local
+                      name = <D <U <assignTemp>> $2>
+                    }
+                  ]
+                }
+              }
+            ],
+            expr = If{
+              cond = Send{
+                flags = {}
+                recv = UnresolvedIdent{
+                  kind = Local
+                  name = <D <U <pattern-hash>> $19>
+                }
+                fun = <U key?>
+                block = nullptr
+                pos_args = 1
+                args = [
+                  Literal{ value = :k }
+                ]
+              }
+              thenp = InsSeq{
+                stats = [
+                  Assign{
+                    lhs = UnresolvedIdent{
+                      kind = Local
+                      name = <D <U <pattern-value>> $20>
+                    }
+                    rhs = Send{
+                      flags = {}
+                      recv = ConstantLit{
+                        symbol = (class ::<Magic>)
+                        orig = nullptr
+                      }
+                      fun = <U <pattern-hash-value>>
+                      block = nullptr
+                      pos_args = 2
+                      args = [
+                        UnresolvedIdent{
+                          kind = Local
+                          name = <D <U <pattern-hash>> $19>
+                        }
+                        Literal{ value = :k }
+                      ]
+                    }
+                  }
+                ],
+                expr = InsSeq{
+                  stats = [
+                    Assign{
+                      lhs = UnresolvedIdent{
+                        kind = Local
+                        name = <U x>
+                      }
+                      rhs = UnresolvedIdent{
+                        kind = Local
+                        name = <D <U <pattern-value>> $20>
+                      }
+                    }
+                  ],
+                  expr = Literal{ value = true }
+                }
+              }
+              elsep = EmptyTree
+            }
+          }
+          thenp = Send{
             flags = {}
             recv = ConstantLit{
               symbol = (class ::<Magic>)
@@ -103,75 +258,224 @@ ClassDef{
             block = nullptr
             pos_args = 2
             args = [
-              Literal{ value = "An Array-like thing that only contains " }
+              Literal{ value = "A Hash-like whose key `:k` has value " }
               UnresolvedIdent{
                 kind = Local
                 name = <U x>
               }
             ]
           }
-        }
-        elsep = If{
-          cond = Send{
-            flags = {rewriterSynthesized}
-            recv = Send{
-              flags = {}
-              recv = ConstantLit{
-                symbol = (module ::T)
-                orig = nullptr
-              }
-              fun = <U unsafe>
-              block = nullptr
-              pos_args = 1
-              args = [
-                ConstantLit{
-                  symbol = (module ::Kernel)
-                  orig = nullptr
-                }
-              ]
-            }
-            fun = <U raise>
-            block = nullptr
-            pos_args = 1
-            args = [
-              Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-            ]
-          }
-          thenp = InsSeq{
-            stats = [
-              Assign{
-                lhs = UnresolvedIdent{
-                  kind = Local
-                  name = <U x>
-                }
-                rhs = Send{
-                  flags = {rewriterSynthesized}
-                  recv = Send{
+          elsep = If{
+            cond = InsSeq{
+              stats = [
+                Assign{
+                  lhs = UnresolvedIdent{
+                    kind = Local
+                    name = <D <U <pattern-array>> $15>
+                  }
+                  rhs = Send{
                     flags = {}
                     recv = ConstantLit{
-                      symbol = (module ::T)
+                      symbol = (class ::<Magic>)
                       orig = nullptr
                     }
-                    fun = <U unsafe>
+                    fun = <U <pattern-deconstruct>>
                     block = nullptr
-                    pos_args = 1
+                    pos_args = 2
                     args = [
-                      ConstantLit{
-                        symbol = (module ::Kernel)
-                        orig = nullptr
+                      UnresolvedIdent{
+                        kind = Local
+                        name = <D <U <assignTemp>> $2>
+                      }
+                      UnresolvedIdent{
+                        kind = Local
+                        name = <D <U <assignTemp>> $2>
                       }
                     ]
                   }
-                  fun = <U raise>
+                }
+              ],
+              expr = If{
+                cond = Send{
+                  flags = {}
+                  recv = Send{
+                    flags = {}
+                    recv = UnresolvedIdent{
+                      kind = Local
+                      name = <D <U <pattern-array>> $15>
+                    }
+                    fun = <U length>
+                    block = nullptr
+                    pos_args = 0
+                    args = [
+                    ]
+                  }
+                  fun = <U >=>
                   block = nullptr
                   pos_args = 1
                   args = [
-                    Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+                    Literal{ value = 1 }
                   ]
                 }
+                thenp = If{
+                  cond = InsSeq{
+                    stats = [
+                      Assign{
+                        lhs = UnresolvedIdent{
+                          kind = Local
+                          name = <D <U <pattern-value>> $16>
+                        }
+                        rhs = Send{
+                          flags = {}
+                          recv = ConstantLit{
+                            symbol = (class ::<Magic>)
+                            orig = nullptr
+                          }
+                          fun = <U <pattern-element>>
+                          block = nullptr
+                          pos_args = 2
+                          args = [
+                            UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <pattern-array>> $15>
+                            }
+                            Literal{ value = 0 }
+                          ]
+                        }
+                      }
+                    ],
+                    expr = InsSeq{
+                      stats = [
+                        Assign{
+                          lhs = UnresolvedIdent{
+                            kind = Local
+                            name = <D <U <pattern-array>> $17>
+                          }
+                          rhs = Send{
+                            flags = {}
+                            recv = ConstantLit{
+                              symbol = (class ::<Magic>)
+                              orig = nullptr
+                            }
+                            fun = <U <pattern-deconstruct>>
+                            block = nullptr
+                            pos_args = 2
+                            args = [
+                              UnresolvedIdent{
+                                kind = Local
+                                name = <D <U <pattern-value>> $16>
+                              }
+                              UnresolvedIdent{
+                                kind = Local
+                                name = <D <U <pattern-value>> $16>
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      expr = If{
+                        cond = Send{
+                          flags = {}
+                          recv = Send{
+                            flags = {}
+                            recv = UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <pattern-array>> $17>
+                            }
+                            fun = <U length>
+                            block = nullptr
+                            pos_args = 0
+                            args = [
+                            ]
+                          }
+                          fun = <U ==>
+                          block = nullptr
+                          pos_args = 1
+                          args = [
+                            Literal{ value = 1 }
+                          ]
+                        }
+                        thenp = InsSeq{
+                          stats = [
+                            Assign{
+                              lhs = UnresolvedIdent{
+                                kind = Local
+                                name = <D <U <pattern-value>> $18>
+                              }
+                              rhs = Send{
+                                flags = {}
+                                recv = ConstantLit{
+                                  symbol = (class ::<Magic>)
+                                  orig = nullptr
+                                }
+                                fun = <U <pattern-element>>
+                                block = nullptr
+                                pos_args = 2
+                                args = [
+                                  UnresolvedIdent{
+                                    kind = Local
+                                    name = <D <U <pattern-array>> $17>
+                                  }
+                                  Literal{ value = 0 }
+                                ]
+                              }
+                            }
+                          ],
+                          expr = InsSeq{
+                            stats = [
+                              Assign{
+                                lhs = UnresolvedIdent{
+                                  kind = Local
+                                  name = <U value>
+                                }
+                                rhs = UnresolvedIdent{
+                                  kind = Local
+                                  name = <D <U <pattern-value>> $18>
+                                }
+                              }
+                            ],
+                            expr = Literal{ value = true }
+                          }
+                        }
+                        elsep = EmptyTree
+                      }
+                    }
+                  }
+                  thenp = InsSeq{
+                    stats = [
+                      Assign{
+                        lhs = UnresolvedIdent{
+                          kind = Local
+                          name = <U tail>
+                        }
+                        rhs = Send{
+                          flags = {}
+                          recv = ConstantLit{
+                            symbol = (class ::<Magic>)
+                            orig = nullptr
+                          }
+                          fun = <U <pattern-rest>>
+                          block = nullptr
+                          pos_args = 3
+                          args = [
+                            UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <pattern-array>> $15>
+                            }
+                            Literal{ value = 1 }
+                            Literal{ value = 0 }
+                          ]
+                        }
+                      }
+                    ],
+                    expr = Literal{ value = true }
+                  }
+                  elsep = EmptyTree
+                }
+                elsep = EmptyTree
               }
-            ],
-            expr = Send{
+            }
+            thenp = Send{
               flags = {}
               recv = ConstantLit{
                 symbol = (class ::<Magic>)
@@ -179,346 +483,62 @@ ClassDef{
               }
               fun = <U <string-interpolate>>
               block = nullptr
-              pos_args = 2
+              pos_args = 4
               args = [
-                Literal{ value = "A Hash-like whose key `:k` has value " }
+                Literal{ value = "An array-like thing that starts with a one-element Array containing " }
                 UnresolvedIdent{
                   kind = Local
-                  name = <U x>
+                  name = <U value>
+                }
+                Literal{ value = ", and ends with " }
+                UnresolvedIdent{
+                  kind = Local
+                  name = <U tail>
                 }
               ]
-            }
-          }
-          elsep = If{
-            cond = Send{
-              flags = {rewriterSynthesized}
-              recv = Send{
-                flags = {}
-                recv = ConstantLit{
-                  symbol = (module ::T)
-                  orig = nullptr
-                }
-                fun = <U unsafe>
-                block = nullptr
-                pos_args = 1
-                args = [
-                  ConstantLit{
-                    symbol = (module ::Kernel)
-                    orig = nullptr
-                  }
-                ]
-              }
-              fun = <U raise>
-              block = nullptr
-              pos_args = 1
-              args = [
-                Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-              ]
-            }
-            thenp = InsSeq{
-              stats = [
-                Assign{
-                  lhs = UnresolvedIdent{
-                    kind = Local
-                    name = <U value>
-                  }
-                  rhs = Send{
-                    flags = {rewriterSynthesized}
-                    recv = Send{
-                      flags = {}
-                      recv = ConstantLit{
-                        symbol = (module ::T)
-                        orig = nullptr
-                      }
-                      fun = <U unsafe>
-                      block = nullptr
-                      pos_args = 1
-                      args = [
-                        ConstantLit{
-                          symbol = (module ::Kernel)
-                          orig = nullptr
-                        }
-                      ]
-                    }
-                    fun = <U raise>
-                    block = nullptr
-                    pos_args = 1
-                    args = [
-                      Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                    ]
-                  }
-                }
-                Assign{
-                  lhs = UnresolvedIdent{
-                    kind = Local
-                    name = <U tail>
-                  }
-                  rhs = Send{
-                    flags = {rewriterSynthesized}
-                    recv = Send{
-                      flags = {}
-                      recv = ConstantLit{
-                        symbol = (module ::T)
-                        orig = nullptr
-                      }
-                      fun = <U unsafe>
-                      block = nullptr
-                      pos_args = 1
-                      args = [
-                        ConstantLit{
-                          symbol = (module ::Kernel)
-                          orig = nullptr
-                        }
-                      ]
-                    }
-                    fun = <U raise>
-                    block = nullptr
-                    pos_args = 1
-                    args = [
-                      Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                    ]
-                  }
-                }
-              ],
-              expr = Send{
-                flags = {}
-                recv = ConstantLit{
-                  symbol = (class ::<Magic>)
-                  orig = nullptr
-                }
-                fun = <U <string-interpolate>>
-                block = nullptr
-                pos_args = 4
-                args = [
-                  Literal{ value = "An array-like thing that starts with a one-element Array containing " }
-                  UnresolvedIdent{
-                    kind = Local
-                    name = <U value>
-                  }
-                  Literal{ value = ", and ends with " }
-                  UnresolvedIdent{
-                    kind = Local
-                    name = <U tail>
-                  }
-                ]
-              }
             }
             elsep = If{
-              cond = Send{
-                flags = {rewriterSynthesized}
-                recv = Send{
-                  flags = {}
-                  recv = ConstantLit{
-                    symbol = (module ::T)
-                    orig = nullptr
-                  }
-                  fun = <U unsafe>
-                  block = nullptr
-                  pos_args = 1
-                  args = [
-                    ConstantLit{
-                      symbol = (module ::Kernel)
-                      orig = nullptr
-                    }
-                  ]
-                }
-                fun = <U raise>
-                block = nullptr
-                pos_args = 1
-                args = [
-                  Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                ]
-              }
-              thenp = InsSeq{
+              cond = InsSeq{
                 stats = [
                   Assign{
                     lhs = UnresolvedIdent{
                       kind = Local
-                      name = <U value>
+                      name = <D <U <pattern-hash>> $11>
                     }
                     rhs = Send{
-                      flags = {rewriterSynthesized}
-                      recv = Send{
-                        flags = {}
-                        recv = ConstantLit{
-                          symbol = (module ::T)
-                          orig = nullptr
-                        }
-                        fun = <U unsafe>
-                        block = nullptr
-                        pos_args = 1
-                        args = [
-                          ConstantLit{
-                            symbol = (module ::Kernel)
-                            orig = nullptr
-                          }
-                        ]
+                      flags = {}
+                      recv = ConstantLit{
+                        symbol = (class ::<Magic>)
+                        orig = nullptr
                       }
-                      fun = <U raise>
+                      fun = <U <pattern-deconstruct-keys>>
                       block = nullptr
-                      pos_args = 1
+                      pos_args = 2
                       args = [
-                        Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+                        UnresolvedIdent{
+                          kind = Local
+                          name = <D <U <assignTemp>> $2>
+                        }
+                        UnresolvedIdent{
+                          kind = Local
+                          name = <D <U <assignTemp>> $2>
+                        }
                       ]
                     }
                   }
                 ],
-                expr = Send{
-                  flags = {}
-                  recv = ConstantLit{
-                    symbol = (class ::<Magic>)
-                    orig = nullptr
-                  }
-                  fun = <U <string-interpolate>>
-                  block = nullptr
-                  pos_args = 2
-                  args = [
-                    Literal{ value = "A hash-like whose key `:k` has a one-element Array value containing " }
-                    UnresolvedIdent{
-                      kind = Local
-                      name = <U value>
-                    }
-                  ]
-                }
-              }
-              elsep = If{
-                cond = Send{
-                  flags = {rewriterSynthesized}
-                  recv = Send{
-                    flags = {}
-                    recv = ConstantLit{
-                      symbol = (module ::T)
-                      orig = nullptr
-                    }
-                    fun = <U unsafe>
-                    block = nullptr
-                    pos_args = 1
-                    args = [
-                      ConstantLit{
-                        symbol = (module ::Kernel)
-                        orig = nullptr
-                      }
-                    ]
-                  }
-                  fun = <U raise>
-                  block = nullptr
-                  pos_args = 1
-                  args = [
-                    Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                  ]
-                }
-                thenp = InsSeq{
-                  stats = [
-                    Assign{
-                      lhs = UnresolvedIdent{
-                        kind = Local
-                        name = <U value>
-                      }
-                      rhs = Send{
-                        flags = {rewriterSynthesized}
-                        recv = Send{
-                          flags = {}
-                          recv = ConstantLit{
-                            symbol = (module ::T)
-                            orig = nullptr
-                          }
-                          fun = <U unsafe>
-                          block = nullptr
-                          pos_args = 1
-                          args = [
-                            ConstantLit{
-                              symbol = (module ::Kernel)
-                              orig = nullptr
-                            }
-                          ]
-                        }
-                        fun = <U raise>
-                        block = nullptr
-                        pos_args = 1
-                        args = [
-                          Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                        ]
-                      }
-                    }
-                    Assign{
-                      lhs = UnresolvedIdent{
-                        kind = Local
-                        name = <U tail>
-                      }
-                      rhs = Send{
-                        flags = {rewriterSynthesized}
-                        recv = Send{
-                          flags = {}
-                          recv = ConstantLit{
-                            symbol = (module ::T)
-                            orig = nullptr
-                          }
-                          fun = <U unsafe>
-                          block = nullptr
-                          pos_args = 1
-                          args = [
-                            ConstantLit{
-                              symbol = (module ::Kernel)
-                              orig = nullptr
-                            }
-                          ]
-                        }
-                        fun = <U raise>
-                        block = nullptr
-                        pos_args = 1
-                        args = [
-                          Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                        ]
-                      }
-                    }
-                  ],
-                  expr = Send{
-                    flags = {}
-                    recv = ConstantLit{
-                      symbol = (class ::<Magic>)
-                      orig = nullptr
-                    }
-                    fun = <U <string-interpolate>>
-                    block = nullptr
-                    pos_args = 4
-                    args = [
-                      Literal{ value = "An array-like thing that starts with a one-element Hash containing " }
-                      UnresolvedIdent{
-                        kind = Local
-                        name = <U value>
-                      }
-                      Literal{ value = ", and ends with " }
-                      UnresolvedIdent{
-                        kind = Local
-                        name = <U tail>
-                      }
-                    ]
-                  }
-                }
-                elsep = If{
+                expr = If{
                   cond = Send{
-                    flags = {rewriterSynthesized}
-                    recv = Send{
-                      flags = {}
-                      recv = ConstantLit{
-                        symbol = (module ::T)
-                        orig = nullptr
-                      }
-                      fun = <U unsafe>
-                      block = nullptr
-                      pos_args = 1
-                      args = [
-                        ConstantLit{
-                          symbol = (module ::Kernel)
-                          orig = nullptr
-                        }
-                      ]
+                    flags = {}
+                    recv = UnresolvedIdent{
+                      kind = Local
+                      name = <D <U <pattern-hash>> $11>
                     }
-                    fun = <U raise>
+                    fun = <U key?>
                     block = nullptr
                     pos_args = 1
                     args = [
-                      Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+                      Literal{ value = :k }
                     ]
                   }
                   thenp = InsSeq{
@@ -526,36 +546,583 @@ ClassDef{
                       Assign{
                         lhs = UnresolvedIdent{
                           kind = Local
-                          name = <U value>
+                          name = <D <U <pattern-value>> $12>
                         }
                         rhs = Send{
-                          flags = {rewriterSynthesized}
-                          recv = Send{
-                            flags = {}
-                            recv = ConstantLit{
-                              symbol = (module ::T)
-                              orig = nullptr
-                            }
-                            fun = <U unsafe>
-                            block = nullptr
-                            pos_args = 1
-                            args = [
-                              ConstantLit{
-                                symbol = (module ::Kernel)
-                                orig = nullptr
-                              }
-                            ]
+                          flags = {}
+                          recv = ConstantLit{
+                            symbol = (class ::<Magic>)
+                            orig = nullptr
                           }
-                          fun = <U raise>
+                          fun = <U <pattern-hash-value>>
                           block = nullptr
-                          pos_args = 1
+                          pos_args = 2
                           args = [
-                            Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+                            UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <pattern-hash>> $11>
+                            }
+                            Literal{ value = :k }
                           ]
                         }
                       }
                     ],
-                    expr = Send{
+                    expr = InsSeq{
+                      stats = [
+                        Assign{
+                          lhs = UnresolvedIdent{
+                            kind = Local
+                            name = <D <U <pattern-array>> $13>
+                          }
+                          rhs = Send{
+                            flags = {}
+                            recv = ConstantLit{
+                              symbol = (class ::<Magic>)
+                              orig = nullptr
+                            }
+                            fun = <U <pattern-deconstruct>>
+                            block = nullptr
+                            pos_args = 2
+                            args = [
+                              UnresolvedIdent{
+                                kind = Local
+                                name = <D <U <pattern-value>> $12>
+                              }
+                              UnresolvedIdent{
+                                kind = Local
+                                name = <D <U <pattern-value>> $12>
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      expr = If{
+                        cond = Send{
+                          flags = {}
+                          recv = Send{
+                            flags = {}
+                            recv = UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <pattern-array>> $13>
+                            }
+                            fun = <U length>
+                            block = nullptr
+                            pos_args = 0
+                            args = [
+                            ]
+                          }
+                          fun = <U ==>
+                          block = nullptr
+                          pos_args = 1
+                          args = [
+                            Literal{ value = 1 }
+                          ]
+                        }
+                        thenp = InsSeq{
+                          stats = [
+                            Assign{
+                              lhs = UnresolvedIdent{
+                                kind = Local
+                                name = <D <U <pattern-value>> $14>
+                              }
+                              rhs = Send{
+                                flags = {}
+                                recv = ConstantLit{
+                                  symbol = (class ::<Magic>)
+                                  orig = nullptr
+                                }
+                                fun = <U <pattern-element>>
+                                block = nullptr
+                                pos_args = 2
+                                args = [
+                                  UnresolvedIdent{
+                                    kind = Local
+                                    name = <D <U <pattern-array>> $13>
+                                  }
+                                  Literal{ value = 0 }
+                                ]
+                              }
+                            }
+                          ],
+                          expr = InsSeq{
+                            stats = [
+                              Assign{
+                                lhs = UnresolvedIdent{
+                                  kind = Local
+                                  name = <U value>
+                                }
+                                rhs = UnresolvedIdent{
+                                  kind = Local
+                                  name = <D <U <pattern-value>> $14>
+                                }
+                              }
+                            ],
+                            expr = Literal{ value = true }
+                          }
+                        }
+                        elsep = EmptyTree
+                      }
+                    }
+                  }
+                  elsep = EmptyTree
+                }
+              }
+              thenp = Send{
+                flags = {}
+                recv = ConstantLit{
+                  symbol = (class ::<Magic>)
+                  orig = nullptr
+                }
+                fun = <U <string-interpolate>>
+                block = nullptr
+                pos_args = 2
+                args = [
+                  Literal{ value = "A hash-like whose key `:k` has a one-element Array value containing " }
+                  UnresolvedIdent{
+                    kind = Local
+                    name = <U value>
+                  }
+                ]
+              }
+              elsep = If{
+                cond = InsSeq{
+                  stats = [
+                    Assign{
+                      lhs = UnresolvedIdent{
+                        kind = Local
+                        name = <D <U <pattern-array>> $7>
+                      }
+                      rhs = Send{
+                        flags = {}
+                        recv = ConstantLit{
+                          symbol = (class ::<Magic>)
+                          orig = nullptr
+                        }
+                        fun = <U <pattern-deconstruct>>
+                        block = nullptr
+                        pos_args = 2
+                        args = [
+                          UnresolvedIdent{
+                            kind = Local
+                            name = <D <U <assignTemp>> $2>
+                          }
+                          UnresolvedIdent{
+                            kind = Local
+                            name = <D <U <assignTemp>> $2>
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  expr = If{
+                    cond = Send{
+                      flags = {}
+                      recv = Send{
+                        flags = {}
+                        recv = UnresolvedIdent{
+                          kind = Local
+                          name = <D <U <pattern-array>> $7>
+                        }
+                        fun = <U length>
+                        block = nullptr
+                        pos_args = 0
+                        args = [
+                        ]
+                      }
+                      fun = <U >=>
+                      block = nullptr
+                      pos_args = 1
+                      args = [
+                        Literal{ value = 1 }
+                      ]
+                    }
+                    thenp = If{
+                      cond = InsSeq{
+                        stats = [
+                          Assign{
+                            lhs = UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <pattern-value>> $8>
+                            }
+                            rhs = Send{
+                              flags = {}
+                              recv = ConstantLit{
+                                symbol = (class ::<Magic>)
+                                orig = nullptr
+                              }
+                              fun = <U <pattern-element>>
+                              block = nullptr
+                              pos_args = 2
+                              args = [
+                                UnresolvedIdent{
+                                  kind = Local
+                                  name = <D <U <pattern-array>> $7>
+                                }
+                                Literal{ value = 0 }
+                              ]
+                            }
+                          }
+                        ],
+                        expr = InsSeq{
+                          stats = [
+                            Assign{
+                              lhs = UnresolvedIdent{
+                                kind = Local
+                                name = <D <U <pattern-hash>> $9>
+                              }
+                              rhs = Send{
+                                flags = {}
+                                recv = ConstantLit{
+                                  symbol = (class ::<Magic>)
+                                  orig = nullptr
+                                }
+                                fun = <U <pattern-deconstruct-keys>>
+                                block = nullptr
+                                pos_args = 2
+                                args = [
+                                  UnresolvedIdent{
+                                    kind = Local
+                                    name = <D <U <pattern-value>> $8>
+                                  }
+                                  UnresolvedIdent{
+                                    kind = Local
+                                    name = <D <U <pattern-value>> $8>
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          expr = If{
+                            cond = Send{
+                              flags = {}
+                              recv = UnresolvedIdent{
+                                kind = Local
+                                name = <D <U <pattern-hash>> $9>
+                              }
+                              fun = <U key?>
+                              block = nullptr
+                              pos_args = 1
+                              args = [
+                                Literal{ value = :k }
+                              ]
+                            }
+                            thenp = InsSeq{
+                              stats = [
+                                Assign{
+                                  lhs = UnresolvedIdent{
+                                    kind = Local
+                                    name = <D <U <pattern-value>> $10>
+                                  }
+                                  rhs = Send{
+                                    flags = {}
+                                    recv = ConstantLit{
+                                      symbol = (class ::<Magic>)
+                                      orig = nullptr
+                                    }
+                                    fun = <U <pattern-hash-value>>
+                                    block = nullptr
+                                    pos_args = 2
+                                    args = [
+                                      UnresolvedIdent{
+                                        kind = Local
+                                        name = <D <U <pattern-hash>> $9>
+                                      }
+                                      Literal{ value = :k }
+                                    ]
+                                  }
+                                }
+                              ],
+                              expr = InsSeq{
+                                stats = [
+                                  Assign{
+                                    lhs = UnresolvedIdent{
+                                      kind = Local
+                                      name = <U value>
+                                    }
+                                    rhs = UnresolvedIdent{
+                                      kind = Local
+                                      name = <D <U <pattern-value>> $10>
+                                    }
+                                  }
+                                ],
+                                expr = Literal{ value = true }
+                              }
+                            }
+                            elsep = EmptyTree
+                          }
+                        }
+                      }
+                      thenp = InsSeq{
+                        stats = [
+                          Assign{
+                            lhs = UnresolvedIdent{
+                              kind = Local
+                              name = <U tail>
+                            }
+                            rhs = Send{
+                              flags = {}
+                              recv = ConstantLit{
+                                symbol = (class ::<Magic>)
+                                orig = nullptr
+                              }
+                              fun = <U <pattern-rest>>
+                              block = nullptr
+                              pos_args = 3
+                              args = [
+                                UnresolvedIdent{
+                                  kind = Local
+                                  name = <D <U <pattern-array>> $7>
+                                }
+                                Literal{ value = 1 }
+                                Literal{ value = 0 }
+                              ]
+                            }
+                          }
+                        ],
+                        expr = Literal{ value = true }
+                      }
+                      elsep = EmptyTree
+                    }
+                    elsep = EmptyTree
+                  }
+                }
+                thenp = Send{
+                  flags = {}
+                  recv = ConstantLit{
+                    symbol = (class ::<Magic>)
+                    orig = nullptr
+                  }
+                  fun = <U <string-interpolate>>
+                  block = nullptr
+                  pos_args = 4
+                  args = [
+                    Literal{ value = "An array-like thing that starts with a one-element Hash containing " }
+                    UnresolvedIdent{
+                      kind = Local
+                      name = <U value>
+                    }
+                    Literal{ value = ", and ends with " }
+                    UnresolvedIdent{
+                      kind = Local
+                      name = <U tail>
+                    }
+                  ]
+                }
+                elsep = If{
+                  cond = InsSeq{
+                    stats = [
+                      Assign{
+                        lhs = UnresolvedIdent{
+                          kind = Local
+                          name = <D <U <pattern-hash>> $3>
+                        }
+                        rhs = Send{
+                          flags = {}
+                          recv = ConstantLit{
+                            symbol = (class ::<Magic>)
+                            orig = nullptr
+                          }
+                          fun = <U <pattern-deconstruct-keys>>
+                          block = nullptr
+                          pos_args = 2
+                          args = [
+                            UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <assignTemp>> $2>
+                            }
+                            UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <assignTemp>> $2>
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    expr = If{
+                      cond = Send{
+                        flags = {}
+                        recv = UnresolvedIdent{
+                          kind = Local
+                          name = <D <U <pattern-hash>> $3>
+                        }
+                        fun = <U key?>
+                        block = nullptr
+                        pos_args = 1
+                        args = [
+                          Literal{ value = :k }
+                        ]
+                      }
+                      thenp = InsSeq{
+                        stats = [
+                          Assign{
+                            lhs = UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <pattern-value>> $4>
+                            }
+                            rhs = Send{
+                              flags = {}
+                              recv = ConstantLit{
+                                symbol = (class ::<Magic>)
+                                orig = nullptr
+                              }
+                              fun = <U <pattern-hash-value>>
+                              block = nullptr
+                              pos_args = 2
+                              args = [
+                                UnresolvedIdent{
+                                  kind = Local
+                                  name = <D <U <pattern-hash>> $3>
+                                }
+                                Literal{ value = :k }
+                              ]
+                            }
+                          }
+                        ],
+                        expr = InsSeq{
+                          stats = [
+                            Assign{
+                              lhs = UnresolvedIdent{
+                                kind = Local
+                                name = <D <U <pattern-hash>> $5>
+                              }
+                              rhs = Send{
+                                flags = {}
+                                recv = ConstantLit{
+                                  symbol = (class ::<Magic>)
+                                  orig = nullptr
+                                }
+                                fun = <U <pattern-deconstruct-keys>>
+                                block = nullptr
+                                pos_args = 2
+                                args = [
+                                  UnresolvedIdent{
+                                    kind = Local
+                                    name = <D <U <pattern-value>> $4>
+                                  }
+                                  UnresolvedIdent{
+                                    kind = Local
+                                    name = <D <U <pattern-value>> $4>
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          expr = If{
+                            cond = Send{
+                              flags = {}
+                              recv = UnresolvedIdent{
+                                kind = Local
+                                name = <D <U <pattern-hash>> $5>
+                              }
+                              fun = <U key?>
+                              block = nullptr
+                              pos_args = 1
+                              args = [
+                                Literal{ value = :k2 }
+                              ]
+                            }
+                            thenp = InsSeq{
+                              stats = [
+                                Assign{
+                                  lhs = UnresolvedIdent{
+                                    kind = Local
+                                    name = <D <U <pattern-value>> $6>
+                                  }
+                                  rhs = Send{
+                                    flags = {}
+                                    recv = ConstantLit{
+                                      symbol = (class ::<Magic>)
+                                      orig = nullptr
+                                    }
+                                    fun = <U <pattern-hash-value>>
+                                    block = nullptr
+                                    pos_args = 2
+                                    args = [
+                                      UnresolvedIdent{
+                                        kind = Local
+                                        name = <D <U <pattern-hash>> $5>
+                                      }
+                                      Literal{ value = :k2 }
+                                    ]
+                                  }
+                                }
+                              ],
+                              expr = InsSeq{
+                                stats = [
+                                  Assign{
+                                    lhs = UnresolvedIdent{
+                                      kind = Local
+                                      name = <U value>
+                                    }
+                                    rhs = UnresolvedIdent{
+                                      kind = Local
+                                      name = <D <U <pattern-value>> $6>
+                                    }
+                                  }
+                                ],
+                                expr = Literal{ value = true }
+                              }
+                            }
+                            elsep = EmptyTree
+                          }
+                        }
+                      }
+                      elsep = EmptyTree
+                    }
+                  }
+                  thenp = Send{
+                    flags = {}
+                    recv = ConstantLit{
+                      symbol = (class ::<Magic>)
+                      orig = nullptr
+                    }
+                    fun = <U <string-interpolate>>
+                    block = nullptr
+                    pos_args = 2
+                    args = [
+                      Literal{ value = "A hash-like whose key `:k` has a one-element Hash value containing k2: " }
+                      UnresolvedIdent{
+                        kind = Local
+                        name = <U value>
+                      }
+                    ]
+                  }
+                  elsep = If{
+                    cond = If{
+                      cond = Send{
+                        flags = {}
+                        recv = UnresolvedConstantLit{
+                          cnst = <C <U Integer>>
+                          scope = EmptyTree
+                        }
+                        fun = <U ===>
+                        block = nullptr
+                        pos_args = 1
+                        args = [
+                          UnresolvedIdent{
+                            kind = Local
+                            name = <D <U <assignTemp>> $2>
+                          }
+                        ]
+                      }
+                      thenp = InsSeq{
+                        stats = [
+                          Assign{
+                            lhs = UnresolvedIdent{
+                              kind = Local
+                              name = <U i>
+                            }
+                            rhs = UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <assignTemp>> $2>
+                            }
+                          }
+                        ],
+                        expr = Literal{ value = true }
+                      }
+                      elsep = EmptyTree
+                    }
+                    thenp = Send{
                       flags = {}
                       recv = ConstantLit{
                         symbol = (class ::<Magic>)
@@ -565,75 +1132,30 @@ ClassDef{
                       block = nullptr
                       pos_args = 2
                       args = [
-                        Literal{ value = "A hash-like whose key `:k` has a one-element Hash value containing k2: " }
+                        Literal{ value = "An Integer: " }
                         UnresolvedIdent{
                           kind = Local
-                          name = <U value>
+                          name = <U i>
                         }
                       ]
                     }
-                  }
-                  elsep = If{
-                    cond = Send{
-                      flags = {rewriterSynthesized}
-                      recv = Send{
-                        flags = {}
-                        recv = ConstantLit{
-                          symbol = (module ::T)
-                          orig = nullptr
-                        }
-                        fun = <U unsafe>
-                        block = nullptr
-                        pos_args = 1
-                        args = [
-                          ConstantLit{
-                            symbol = (module ::Kernel)
-                            orig = nullptr
-                          }
-                        ]
-                      }
-                      fun = <U raise>
-                      block = nullptr
-                      pos_args = 1
-                      args = [
-                        Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                      ]
-                    }
-                    thenp = InsSeq{
-                      stats = [
-                        Assign{
-                          lhs = UnresolvedIdent{
-                            kind = Local
-                            name = <U i>
-                          }
-                          rhs = Send{
-                            flags = {rewriterSynthesized}
-                            recv = Send{
-                              flags = {}
-                              recv = ConstantLit{
-                                symbol = (module ::T)
-                                orig = nullptr
-                              }
-                              fun = <U unsafe>
-                              block = nullptr
-                              pos_args = 1
-                              args = [
-                                ConstantLit{
-                                  symbol = (module ::Kernel)
-                                  orig = nullptr
-                                }
-                              ]
+                    elsep = If{
+                      cond = InsSeq{
+                        stats = [
+                          Assign{
+                            lhs = UnresolvedIdent{
+                              kind = Local
+                              name = <U x>
                             }
-                            fun = <U raise>
-                            block = nullptr
-                            pos_args = 1
-                            args = [
-                              Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                            ]
+                            rhs = UnresolvedIdent{
+                              kind = Local
+                              name = <D <U <assignTemp>> $2>
+                            }
                           }
-                        }
-                      ],
-                      expr = Send{
+                        ],
+                        expr = Literal{ value = true }
+                      }
+                      thenp = Send{
                         flags = {}
                         recv = ConstantLit{
                           symbol = (class ::<Magic>)
@@ -643,91 +1165,12 @@ ClassDef{
                         block = nullptr
                         pos_args = 2
                         args = [
-                          Literal{ value = "An Integer: " }
+                          Literal{ value = "Some other value: " }
                           UnresolvedIdent{
                             kind = Local
-                            name = <U i>
+                            name = <U x>
                           }
                         ]
-                      }
-                    }
-                    elsep = If{
-                      cond = Send{
-                        flags = {rewriterSynthesized}
-                        recv = Send{
-                          flags = {}
-                          recv = ConstantLit{
-                            symbol = (module ::T)
-                            orig = nullptr
-                          }
-                          fun = <U unsafe>
-                          block = nullptr
-                          pos_args = 1
-                          args = [
-                            ConstantLit{
-                              symbol = (module ::Kernel)
-                              orig = nullptr
-                            }
-                          ]
-                        }
-                        fun = <U raise>
-                        block = nullptr
-                        pos_args = 1
-                        args = [
-                          Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                        ]
-                      }
-                      thenp = InsSeq{
-                        stats = [
-                          Assign{
-                            lhs = UnresolvedIdent{
-                              kind = Local
-                              name = <U x>
-                            }
-                            rhs = Send{
-                              flags = {rewriterSynthesized}
-                              recv = Send{
-                                flags = {}
-                                recv = ConstantLit{
-                                  symbol = (module ::T)
-                                  orig = nullptr
-                                }
-                                fun = <U unsafe>
-                                block = nullptr
-                                pos_args = 1
-                                args = [
-                                  ConstantLit{
-                                    symbol = (module ::Kernel)
-                                    orig = nullptr
-                                  }
-                                ]
-                              }
-                              fun = <U raise>
-                              block = nullptr
-                              pos_args = 1
-                              args = [
-                                Literal{ value = "Sorbet rewriter pass partially unimplemented" }
-                              ]
-                            }
-                          }
-                        ],
-                        expr = Send{
-                          flags = {}
-                          recv = ConstantLit{
-                            symbol = (class ::<Magic>)
-                            orig = nullptr
-                          }
-                          fun = <U <string-interpolate>>
-                          block = nullptr
-                          pos_args = 2
-                          args = [
-                            Literal{ value = "Some other value: " }
-                            UnresolvedIdent{
-                              kind = Local
-                              name = <U x>
-                            }
-                          ]
-                        }
                       }
                       elsep = Send{
                         flags = {rewriterSynthesized}
@@ -739,7 +1182,13 @@ ClassDef{
                         block = nullptr
                         pos_args = 1
                         args = [
-                          Literal{ value = "Sorbet rewriter pass partially unimplemented" }
+                          UnresolvedConstantLit{
+                            cnst = <C <U NoMatchingPatternError>>
+                            scope = ConstantLit{
+                              symbol = (class ::<root>)
+                              orig = nullptr
+                            }
+                          }
                         ]
                       }
                     }
