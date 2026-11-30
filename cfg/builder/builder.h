@@ -16,6 +16,7 @@ private:
                                          absl::Span<const ast::ExpressionPtr> stats, const ast::ExpressionPtr &expr);
 
     static BasicBlock *walk(CFGContext cctx, const ast::ExpressionPtr &what, BasicBlock *current);
+    static const ast::Send *asArrowLambda(const ast::ExpressionPtr &expr);
     static void fillInTopoSorts(core::Context ctx, CFG &cfg);
     static void dealias(core::Context ctx, CFG &cfg);
     static void simplify(core::Context ctx, CFG &cfg);
@@ -74,6 +75,8 @@ public:
     BasicBlock *breakScope;
     BasicBlock *rescueScope;
     LinkRef link;
+    const ast::Send *lambda = nullptr;
+    LocalRef lambdaType;
     UnorderedMap<core::SymbolRef, LocalRef> &aliases;
     UnorderedMap<core::NameRef, LocalRef> &discoveredUndeclaredFields;
 
@@ -84,6 +87,7 @@ public:
     CFGContext withLoopBreakTarget(LocalRef blockBreakTarget);
     CFGContext withLoopScope(BasicBlock *nextScope, BasicBlock *breakScope, bool insideRubyBlock = false);
     CFGContext withSendAndBlockLink(LinkRef link);
+    CFGContext withLambdaType(const ast::Send *lambda, LocalRef lambdaType);
 
     LocalRef newTemporary(core::NameRef name);
 

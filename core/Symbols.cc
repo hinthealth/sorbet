@@ -21,7 +21,7 @@ namespace sorbet::core {
 using namespace std;
 
 const int Symbols::MAX_SYNTHETIC_CLASS_SYMBOLS = 211;
-const int Symbols::MAX_SYNTHETIC_METHOD_SYMBOLS = 59;
+const int Symbols::MAX_SYNTHETIC_METHOD_SYMBOLS = 61;
 const int Symbols::MAX_SYNTHETIC_FIELD_SYMBOLS = 21;
 const int Symbols::MAX_SYNTHETIC_TYPEPARAMETER_SYMBOLS = 6;
 const int Symbols::MAX_SYNTHETIC_TYPEMEMBER_SYMBOLS = 103;

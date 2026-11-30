@@ -737,6 +737,15 @@ void GlobalState::initEmpty() {
     method = enterMethod(*this, Symbols::MagicSingleton(), Names::callWithSplatAndBlockPass())
                  .repeatedUntypedArg(Names::arg0())
                  .buildWithResultUntyped();
+    // Synthesize <Magic>.<param-type>(recv: T.untyped, fun: Symbol, numPosArgs: Integer, key: T.untyped,
+    //                                  args: *T.untyped) => T.untyped
+    method = enterMethod(*this, Symbols::MagicSingleton(), Names::paramType())
+                 .repeatedUntypedArg(Names::arg0())
+                 .buildWithResultUntyped();
+    // Synthesize <Magic>.<lambda-with-type>(type: T.untyped, &blk) => T.untyped
+    method = enterMethod(*this, Symbols::MagicSingleton(), Names::lambdaWithType())
+                 .untypedArg(Names::arg0())
+                 .buildWithResultUntyped();
     // Synthesize <Magic>.<suggest-constant-type>(arg: *T.untyped) => T.untyped
     method = enterMethod(*this, Symbols::MagicSingleton(), Names::suggestConstantType())
                  .untypedArg(Names::arg0())

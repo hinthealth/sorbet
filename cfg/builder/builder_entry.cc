@@ -161,9 +161,21 @@ unique_ptr<CFG> CFGBuilder::buildFor(CFGContext cctx, unique_ptr<CFG> res, absl:
             cont = walk(cctx.withTarget(retSym), stats[lastStat], cont);
             finalExprLoc = stats[lastStat].loc();
         } else {
-            auto bodyCctx = cctx.withTarget(retSym);
-            bodyCctx.isTailPosition = true;
-            cont = walk(bodyCctx, expr, cont);
+            auto insSeq = ast::cast_tree<ast::InsSeq>(expr);
+            auto *lambda = asArrowLambda(insSeq == nullptr ? expr : insSeq->expr);
+            auto returnType = res->symbol.data(ctx)->resultType;
+            if (lambda != nullptr && returnType != nullptr && returnType.isFullyDefined()) {
+                auto lambdaType = cctx.newTemporary(core::Names::statTemp());
+                synthesizeExpr(cont, lambdaType, lambda->loc.copyWithZeroLength(),
+                               make_insn<Literal>(core::make_type<core::MetaType>(returnType)));
+                auto bodyCctx = cctx.withTarget(retSym).withLambdaType(lambda, lambdaType);
+                bodyCctx.isTailPosition = true;
+                cont = walk(bodyCctx, expr, cont);
+            } else {
+                auto bodyCctx = cctx.withTarget(retSym);
+                bodyCctx.isTailPosition = true;
+                cont = walk(bodyCctx, expr, cont);
+            }
             finalExprLoc = expr.loc();
         }
     }
@@ -298,6 +310,13 @@ CFGContext CFGContext::withLoopScope(BasicBlock *nextScope, BasicBlock *breakSco
 CFGContext CFGContext::withSendAndBlockLink(LinkRef link) {
     auto ret = CFGContext(*this);
     ret.link = link;
+    return ret;
+}
+
+CFGContext CFGContext::withLambdaType(const ast::Send *lambda, LocalRef lambdaType) {
+    auto ret = CFGContext(*this);
+    ret.lambda = lambda;
+    ret.lambdaType = lambdaType;
     return ret;
 }
 

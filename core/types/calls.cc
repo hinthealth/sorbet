@@ -4641,6 +4641,154 @@ public:
     }
 } Kernel_lambdaTLet;
 
+class Magic_paramType : public IntrinsicMethod {
+    static const ParamInfo *findParam(const GlobalState &gs, MethodRef method, const TypePtr &key) {
+        const auto &params = method.data(gs)->parameters;
+        if (isa_type<IntegerLiteralType>(key)) {
+            auto position = cast_type_nonnull<IntegerLiteralType>(key).value;
+            int64_t index = 0;
+            for (const auto &param : params) {
+                if (param.flags.isKeyword || param.flags.isBlock) {
+                    continue;
+                }
+                if (param.flags.isRepeated || index == position) {
+                    return &param;
+                }
+                index++;
+            }
+            return nullptr;
+        }
+
+        if (!isa_type<NamedLiteralType>(key)) {
+            return nullptr;
+        }
+        auto name = cast_type_nonnull<NamedLiteralType>(key).name;
+        auto named = absl::c_find_if(params, [&](const auto &param) {
+            return param.flags.isKeyword && !param.flags.isRepeated && param.name == name;
+        });
+        if (named != params.end()) {
+            return &*named;
+        }
+        auto rest =
+            absl::c_find_if(params, [](const auto &param) { return param.flags.isKeyword && param.flags.isRepeated; });
+        return rest == params.end() ? nullptr : &*rest;
+    }
+
+    static optional<pair<ClassOrModuleRef, vector<TypePtr>>> toClassAndTargs(const TypePtr &type) {
+        if (isa_type<ClassType>(type)) {
+            return make_pair(cast_type_nonnull<ClassType>(type).symbol, vector<TypePtr>{});
+        }
+        if (auto applied = cast_type<AppliedType>(type)) {
+            return make_pair(applied->klass, applied->targs);
+        }
+        return nullopt;
+    }
+
+    static TypePtr resolveParamType(const GlobalState &gs, const DispatchArgs &args) {
+        const auto &recv = args.args[0]->type;
+        if (recv.isUntyped() || !isa_type<NamedLiteralType>(args.args[1]->type) ||
+            !isa_type<IntegerLiteralType>(args.args[2]->type)) {
+            return nullptr;
+        }
+        auto fun = cast_type_nonnull<NamedLiteralType>(args.args[1]->type).name;
+        auto numPosArgs = cast_type_nonnull<IntegerLiteralType>(args.args[2]->type).value;
+
+        auto recvClass = toClassAndTargs(recv);
+        if (!recvClass.has_value()) {
+            return nullptr;
+        }
+        auto target = recvClass->first.data(gs)->findMethodTransitive(gs, fun);
+        if (!target.exists() || (target.data(gs)->hasIntrinsic() && target != Symbols::Class_new())) {
+            return nullptr;
+        }
+
+        InlinedVector<const TypeAndOrigins *, 2> sendArgs(args.args.begin() + 4, args.args.end());
+        CallLocs sendLocs{args.locs.file, args.locs.call, args.locs.args[0], args.locs.fun, args.locs.args.subspan(4)};
+        auto isPrivateOk = true;
+        auto suppressErrors = true;
+        DispatchArgs innerArgs{fun,         sendLocs,       static_cast<uint16_t>(numPosArgs),
+                               sendArgs,    recv,           *args.args[0],
+                               recv,        nullptr,        args.originForUninitialized,
+                               isPrivateOk, suppressErrors, args.enclosingMethodForSuper};
+        auto dispatched = recv.dispatchCall(gs, innerArgs);
+        const auto &component = dispatched.main;
+        if (dispatched.secondary != nullptr || !component.method.exists()) {
+            return nullptr;
+        }
+
+        auto *param = findParam(gs, component.method, args.args[3]->type);
+        auto receiverClass = toClassAndTargs(component.receiver);
+        if (param == nullptr || param->type == nullptr || param->rebind.exists() || !receiverClass.has_value()) {
+            return nullptr;
+        }
+
+        auto type = Types::resultTypeAsSeenFrom(gs, param->type, component.method.data(gs)->owner, receiverClass->first,
+                                                receiverClass->second);
+        type = Types::replaceSelfType(gs, type, component.receiver);
+        if (component.constr != nullptr && !component.constr->isEmpty()) {
+            if (!component.constr->isSolved()) {
+                return nullptr;
+            }
+            type = Types::instantiateTypeVars(gs, type, *component.constr);
+        }
+        return type.isFullyDefined() ? type : nullptr;
+    }
+
+public:
+    void apply(const GlobalState &gs, const DispatchArgs &args, DispatchResult &res) const override {
+        ENFORCE(args.args.size() >= 4);
+        auto type = resolveParamType(gs, args);
+        res.returnType = type == nullptr ? Types::nilClass() : make_type<MetaType>(type);
+    }
+} Magic_paramType;
+
+class Magic_lambdaWithType : public IntrinsicMethod {
+    static TypePtr extractProcType(const GlobalState &gs, const DispatchArgs &args) {
+        if (!isa_type<MetaType>(args.args[0]->type)) {
+            return nullptr;
+        }
+        auto type = Types::dropNil(gs, cast_type_nonnull<MetaType>(args.args[0]->type).wrapped);
+        auto proc = cast_type<AppliedType>(type);
+        if (proc == nullptr || !Types::getProcArity(*proc).has_value() ||
+            Types::getProcArity(*proc) != args.block->fixedArity()) {
+            return nullptr;
+        }
+        return type;
+    }
+
+public:
+    void apply(const GlobalState &gs, const DispatchArgs &args, DispatchResult &res) const override {
+        ENFORCE(args.block != nullptr);
+        ENFORCE(args.args.size() == 1);
+
+        auto type = extractProcType(gs, args);
+        auto kernel = make_type<ClassType>(Symbols::Kernel().data(gs)->lookupSingletonClass(gs));
+        TypeAndOrigins kernelTpo{kernel, args.receiverLoc()};
+        InlinedVector<const TypeAndOrigins *, 2> lambdaArgs;
+        if (type != nullptr) {
+            lambdaArgs.emplace_back(args.args[0]);
+        }
+        CallLocs lambdaLocs{args.locs.file, args.locs.call, args.locs.receiver, args.locs.fun,
+                            args.locs.args.subspan(0, lambdaArgs.size())};
+        DispatchArgs lambda{type == nullptr ? Names::lambda() : Names::lambdaTLet(),
+                            lambdaLocs,
+                            static_cast<uint16_t>(lambdaArgs.size()),
+                            lambdaArgs,
+                            kernel,
+                            kernelTpo,
+                            kernel,
+                            args.block,
+                            args.originForUninitialized,
+                            true,
+                            args.suppressErrors,
+                            args.enclosingMethodForSuper};
+        res = kernel.dispatchCall(gs, lambda);
+        if (type != nullptr) {
+            res.returnType = type;
+        }
+    }
+} Magic_lambdaWithType;
+
 class Kernel_raise : public IntrinsicMethod {
 public:
     vector<NameRef> dispatchesTo() const override {
@@ -4917,6 +5065,8 @@ const vector<Intrinsic> intrinsics{
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::expandSplat(), &Magic_expandSplat},
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::callWithSplat(), &Magic_callWithSplat},
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::callWithBlockPass(), &Magic_callWithBlockPass},
+    {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::paramType(), &Magic_paramType},
+    {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::lambdaWithType(), &Magic_lambdaWithType},
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::callWithSplatAndBlockPass(),
      &Magic_callWithSplatAndBlockPass},
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::suggestConstantType(), &Magic_suggestUntypedConstantType},
