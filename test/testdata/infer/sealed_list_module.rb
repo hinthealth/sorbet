@@ -143,11 +143,10 @@ p xs
 T.reveal_type(xs.map(&:to_s)) # error: Revealed type: `T::Array[String]`
 
 res1 = list_map_pos(xs, -> (x) {
-  # Somewhat expected, see https://github.com/sorbet/sorbet/issues/4149
-  T.reveal_type(x) # error: Revealed type: `T.untyped`
+  T.reveal_type(x) # error: Revealed type: `Integer`
   x.even?
 })
-T.reveal_type(res1) # error: Revealed type: `List[T.untyped]`
+T.reveal_type(res1) # error: Revealed type: `List[T::Boolean]`
 
 res2 = list_map_blk(xs) do |x|
   T.reveal_type(x) # error: Revealed type: `Integer`

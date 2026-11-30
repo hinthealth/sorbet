@@ -278,8 +278,8 @@ bb0[firstDead=-1]():
     <statTemp>$17: Symbol(:before_create) = :before_create
     <statTemp>$18: Integer(1) = 1
     <statTemp>$19: NilClass = <magic>$16: T.class_of(<Magic>).<param-type>(<statTemp>$12: T.class_of(Post), <statTemp>$17: Symbol(:before_create), <statTemp>$18: Integer(1), <hashTemp>$14: Symbol(:if), <statTemp>$13: Symbol(:run_callback))
-    <statTemp>$20: T.class_of(<Magic>) = alias <C <Magic>>
-    <block-pre-call-temp>$21: Sorbet::Private::Static::Void = <statTemp>$20: T.class_of(<Magic>).<lambda-with-type>(<statTemp>$19: NilClass)
+    <magic>$20: T.class_of(<Magic>) = alias <C <Magic>>
+    <block-pre-call-temp>$21: Sorbet::Private::Static::Void = <magic>$20: T.class_of(<Magic>).<lambda-with-type>(<statTemp>$19: NilClass)
     <selfRestore>$22: T.class_of(Post) = <self>
     <unconditional> -> bb2
 
@@ -390,8 +390,8 @@ bb0[firstDead=-1]():
     <statTemp>$17: Symbol(:before_create) = :before_create
     <statTemp>$18: Integer(1) = 1
     <statTemp>$19: NilClass = <magic>$16: T.class_of(<Magic>).<param-type>(<statTemp>$12: T.class_of(Article), <statTemp>$17: Symbol(:before_create), <statTemp>$18: Integer(1), <hashTemp>$14: Symbol(:if), <statTemp>$13: Symbol(:run_callback))
-    <statTemp>$20: T.class_of(<Magic>) = alias <C <Magic>>
-    <block-pre-call-temp>$21: Sorbet::Private::Static::Void = <statTemp>$20: T.class_of(<Magic>).<lambda-with-type>(<statTemp>$19: NilClass)
+    <magic>$20: T.class_of(<Magic>) = alias <C <Magic>>
+    <block-pre-call-temp>$21: Sorbet::Private::Static::Void = <magic>$20: T.class_of(<Magic>).<lambda-with-type>(<statTemp>$19: NilClass)
     <selfRestore>$22: T.class_of(Article) = <self>
     <unconditional> -> bb2
 

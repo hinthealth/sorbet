@@ -4646,15 +4646,26 @@ class Magic_paramType : public IntrinsicMethod {
         const auto &params = method.data(gs)->parameters;
         if (isa_type<IntegerLiteralType>(key)) {
             auto position = cast_type_nonnull<IntegerLiteralType>(key).value;
-            int64_t index = 0;
+            InlinedVector<const ParamInfo *, 4> positional;
             for (const auto &param : params) {
-                if (param.flags.isKeyword || param.flags.isBlock) {
-                    continue;
+                if (!param.flags.isKeyword && !param.flags.isBlock) {
+                    positional.emplace_back(&param);
                 }
-                if (param.flags.isRepeated || index == position) {
-                    return &param;
+            }
+            auto seenVariadic = false;
+            auto requiredAfterVariadic = false;
+            for (const auto *param : positional) {
+                auto variadic = param->flags.isDefault || param->flags.isRepeated;
+                requiredAfterVariadic = requiredAfterVariadic || (seenVariadic && !variadic);
+                seenVariadic = seenVariadic || variadic;
+            }
+            if (requiredAfterVariadic) {
+                return nullptr;
+            }
+            for (int64_t index = 0; index < positional.size(); index++) {
+                if (positional[index]->flags.isRepeated || index == position) {
+                    return positional[index];
                 }
-                index++;
             }
             return nullptr;
         }
@@ -4682,6 +4693,28 @@ class Magic_paramType : public IntrinsicMethod {
             return make_pair(applied->klass, applied->targs);
         }
         return nullopt;
+    }
+
+    static bool mentions(const TypePtr &type, absl::Span<const TypeParameterRef> typeParameters) {
+        if (auto typeVar = cast_type<TypeVar>(type)) {
+            return absl::c_linear_search(typeParameters, typeVar->sym);
+        }
+        if (auto applied = cast_type<AppliedType>(type)) {
+            return absl::c_any_of(applied->targs, [&](const auto &targ) { return mentions(targ, typeParameters); });
+        }
+        if (auto orType = cast_type<OrType>(type)) {
+            return mentions(orType->left, typeParameters) || mentions(orType->right, typeParameters);
+        }
+        if (auto andType = cast_type<AndType>(type)) {
+            return mentions(andType->left, typeParameters) || mentions(andType->right, typeParameters);
+        }
+        if (auto tuple = cast_type<TupleType>(type)) {
+            return absl::c_any_of(tuple->elems, [&](const auto &elem) { return mentions(elem, typeParameters); });
+        }
+        if (auto shape = cast_type<ShapeType>(type)) {
+            return absl::c_any_of(shape->values, [&](const auto &value) { return mentions(value, typeParameters); });
+        }
+        return false;
     }
 
     static TypePtr resolveParamType(const GlobalState &gs, const DispatchArgs &args) {
@@ -4724,14 +4757,37 @@ class Magic_paramType : public IntrinsicMethod {
 
         auto type = Types::resultTypeAsSeenFrom(gs, param->type, component.method.data(gs)->owner, receiverClass->first,
                                                 receiverClass->second);
-        type = Types::replaceSelfType(gs, type, component.receiver);
-        if (component.constr != nullptr && !component.constr->isEmpty()) {
-            if (!component.constr->isSolved()) {
-                return nullptr;
-            }
-            type = Types::instantiateTypeVars(gs, type, *component.constr);
+        type = Types::dropNil(gs, Types::replaceSelfType(gs, type, component.receiver));
+        auto proc = cast_type<AppliedType>(type);
+        if (proc == nullptr || !Types::getProcArity(*proc).has_value()) {
+            return nullptr;
         }
-        return type.isFullyDefined() ? type : nullptr;
+
+        vector<TypePtr> targs{Types::untypedUntracked()};
+        targs.insert(targs.end(), proc->targs.begin() + 1, proc->targs.end());
+        auto params = absl::MakeSpan(targs).subspan(1);
+        if (absl::c_all_of(params, [](const auto &param) { return param.isFullyDefined(); })) {
+            return make_type<AppliedType>(proc->klass, move(targs));
+        }
+
+        const auto &constr = component.constr;
+        if (constr == nullptr || !constr->isSolved()) {
+            return nullptr;
+        }
+        InlinedVector<TypeParameterRef, 2> unbound;
+        absl::c_copy_if(component.method.data(gs)->typeParameters(), back_inserter(unbound), [&](auto typeParameter) {
+            return Types::instantiateTypeVars(gs, typeParameter.data(gs)->resultType, *constr).isBottom();
+        });
+        if (absl::c_any_of(params, [&](const auto &param) { return mentions(param, unbound); })) {
+            return nullptr;
+        }
+        for (auto &param : params) {
+            param = Types::instantiateTypeVars(gs, param, *constr);
+        }
+        if (!absl::c_all_of(params, [](const auto &param) { return param.isFullyDefined(); })) {
+            return nullptr;
+        }
+        return make_type<AppliedType>(proc->klass, move(targs));
     }
 
 public:
@@ -4749,11 +4805,11 @@ class Magic_lambdaWithType : public IntrinsicMethod {
         }
         auto type = Types::dropNil(gs, cast_type_nonnull<MetaType>(args.args[0]->type).wrapped);
         auto proc = cast_type<AppliedType>(type);
-        if (proc == nullptr || !Types::getProcArity(*proc).has_value() ||
-            Types::getProcArity(*proc) != args.block->fixedArity()) {
+        if (proc == nullptr) {
             return nullptr;
         }
-        return type;
+        auto arity = Types::getProcArity(*proc);
+        return arity.has_value() && arity == args.block->fixedArity() ? type : nullptr;
     }
 
 public:
@@ -4761,31 +4817,36 @@ public:
         ENFORCE(args.block != nullptr);
         ENFORCE(args.args.size() == 1);
 
-        auto type = extractProcType(gs, args);
         auto kernel = make_type<ClassType>(Symbols::Kernel().data(gs)->lookupSingletonClass(gs));
         TypeAndOrigins kernelTpo{kernel, args.receiverLoc()};
         InlinedVector<const TypeAndOrigins *, 2> lambdaArgs;
-        if (type != nullptr) {
-            lambdaArgs.emplace_back(args.args[0]);
-        }
         CallLocs lambdaLocs{args.locs.file, args.locs.call, args.locs.receiver, args.locs.fun,
-                            args.locs.args.subspan(0, lambdaArgs.size())};
-        DispatchArgs lambda{type == nullptr ? Names::lambda() : Names::lambdaTLet(),
+                            args.locs.args.subspan(0, 0)};
+        auto isPrivateOk = true;
+        DispatchArgs lambda{Names::lambda(),
                             lambdaLocs,
-                            static_cast<uint16_t>(lambdaArgs.size()),
+                            0,
                             lambdaArgs,
                             kernel,
                             kernelTpo,
                             kernel,
                             args.block,
                             args.originForUninitialized,
-                            true,
+                            isPrivateOk,
                             args.suppressErrors,
                             args.enclosingMethodForSuper};
         res = kernel.dispatchCall(gs, lambda);
-        if (type != nullptr) {
-            res.returnType = type;
+
+        auto procType = extractProcType(gs, args);
+        auto proc = cast_type<AppliedType>(procType);
+        auto lambdaType = cast_type<AppliedType>(res.returnType);
+        if (proc == nullptr || lambdaType == nullptr || lambdaType->klass != proc->klass) {
+            return;
         }
+        vector<TypePtr> targs{lambdaType->targs.front()};
+        targs.insert(targs.end(), proc->targs.begin() + 1, proc->targs.end());
+        res.returnType = make_type<AppliedType>(proc->klass, move(targs));
+        handleBlockType(gs, res.main, res.returnType);
     }
 } Magic_lambdaWithType;
 
@@ -5065,10 +5126,10 @@ const vector<Intrinsic> intrinsics{
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::expandSplat(), &Magic_expandSplat},
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::callWithSplat(), &Magic_callWithSplat},
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::callWithBlockPass(), &Magic_callWithBlockPass},
-    {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::paramType(), &Magic_paramType},
-    {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::lambdaWithType(), &Magic_lambdaWithType},
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::callWithSplatAndBlockPass(),
      &Magic_callWithSplatAndBlockPass},
+    {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::paramType(), &Magic_paramType},
+    {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::lambdaWithType(), &Magic_lambdaWithType},
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::suggestConstantType(), &Magic_suggestUntypedConstantType},
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::suggestFieldType(), &Magic_suggestUntypedFieldType},
     {Symbols::Magic(), Intrinsic::Kind::Singleton, Names::attachedClass(), &Magic_attachedClass},

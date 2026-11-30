@@ -162,13 +162,14 @@ unique_ptr<CFG> CFGBuilder::buildFor(CFGContext cctx, unique_ptr<CFG> res, absl:
             finalExprLoc = stats[lastStat].loc();
         } else {
             auto insSeq = ast::cast_tree<ast::InsSeq>(expr);
-            auto *lambda = asArrowLambda(insSeq == nullptr ? expr : insSeq->expr);
+            const auto &tail = insSeq == nullptr ? expr : insSeq->expr;
+            auto *lambda = asLambda(tail);
             auto returnType = res->symbol.data(ctx)->resultType;
             if (lambda != nullptr && returnType != nullptr && returnType.isFullyDefined()) {
                 auto lambdaType = cctx.newTemporary(core::Names::statTemp());
                 synthesizeExpr(cont, lambdaType, lambda->loc.copyWithZeroLength(),
                                make_insn<Literal>(core::make_type<core::MetaType>(returnType)));
-                auto bodyCctx = cctx.withTarget(retSym).withLambdaType(lambda, lambdaType);
+                auto bodyCctx = cctx.withTarget(retSym).withTypedLambda({lambda, lambdaType});
                 bodyCctx.isTailPosition = true;
                 cont = walk(bodyCctx, expr, cont);
             } else {
@@ -313,10 +314,9 @@ CFGContext CFGContext::withSendAndBlockLink(LinkRef link) {
     return ret;
 }
 
-CFGContext CFGContext::withLambdaType(const ast::Send *lambda, LocalRef lambdaType) {
+CFGContext CFGContext::withTypedLambda(TypedLambda typedLambda) {
     auto ret = CFGContext(*this);
-    ret.lambda = lambda;
-    ret.lambdaType = lambdaType;
+    ret.typedLambda = typedLambda;
     return ret;
 }
 

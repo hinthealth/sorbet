@@ -195,7 +195,7 @@ bool isLambdaTLet(const ast::ExpressionPtr &expr) {
 
 } // namespace
 
-const ast::Send *CFGBuilder::asArrowLambda(const ast::ExpressionPtr &expr) {
+const ast::Send *CFGBuilder::asLambda(const ast::ExpressionPtr &expr) {
     auto send = ast::cast_tree<ast::Send>(expr);
     if (send == nullptr || send->fun != core::Names::lambda() || send->hasNonBlockArgs() || send->block() == nullptr ||
         !isKernelLambda(*send)) {
@@ -813,7 +813,7 @@ BasicBlock *CFGBuilder::walk(CFGContext cctx, const ast::ExpressionPtr &what, Ba
                 ret = walk(cctx, a.expr, current);
             },
             [&](const ast::Send &s) {
-                auto lambdaType = &s == cctx.lambda ? cctx.lambdaType : LocalRef::noVariable();
+                auto isTypedLambda = cctx.typedLambda.has_value() && cctx.typedLambda->send == &s;
 
                 if (auto special = handleSpecialMethods(cctx, current, s)) {
                     ret = special;
@@ -825,8 +825,8 @@ BasicBlock *CFGBuilder::walk(CFGContext cctx, const ast::ExpressionPtr &what, Ba
 
                 LocalRef recv;
 
-                recv = cctx.newTemporary(core::Names::statTemp());
-                if (lambdaType.exists()) {
+                recv = cctx.newTemporary(isTypedLambda ? core::Names::magic() : core::Names::statTemp());
+                if (isTypedLambda) {
                     synthesizeExpr(current, recv, core::LocOffsets::none(), make_insn<Alias>(core::Symbols::Magic()));
                 } else {
                     current = walk(cctx.withTarget(recv), s.recv, current);
@@ -834,18 +834,18 @@ BasicBlock *CFGBuilder::walk(CFGContext cctx, const ast::ExpressionPtr &what, Ba
 
                 // Note that we do not have to include the block in the count here,
                 // as the block is not represented as an arg.
-                const size_t numArgs = lambdaType.exists() ? 1 : s.numNonBlockArgs();
-                auto snd = lambdaType.exists() ? Send::make(recv, s.recv.loc(), core::Names::lambdaWithType(), s.funLoc,
-                                                            numArgs, false, numArgs)
-                                               : Send::make(recv, s.recv.loc(), s.fun, s.funLoc, s.numPosArgs(),
-                                                            !!s.flags.isPrivateOk, numArgs);
-                if (lambdaType.exists()) {
-                    *snd.refs++ = lambdaType;
+                const size_t numArgs = isTypedLambda ? 1 : s.numNonBlockArgs();
+                auto fun = isTypedLambda ? core::Names::lambdaWithType() : s.fun;
+                auto numPosArgs = isTypedLambda ? 1 : s.numPosArgs();
+                auto isPrivateOk = !isTypedLambda && s.flags.isPrivateOk;
+                auto snd = Send::make(recv, s.recv.loc(), fun, s.funLoc, numPosArgs, isPrivateOk, numArgs);
+                if (isTypedLambda) {
+                    *snd.refs++ = cctx.typedLambda->type;
                     *snd.locs++ = s.loc.copyWithZeroLength();
                 }
 
                 InlinedVector<pair<LocalRef, core::LocOffsets>, 4> walkedArgs;
-                auto paramType = [&](LocalRef key, core::LocOffsets loc) {
+                auto synthesizeParamType = [&](LocalRef key, core::LocOffsets loc) {
                     auto magic = cctx.newTemporary(core::Names::magic());
                     synthesizeExpr(current, magic, core::LocOffsets::none(), make_insn<Alias>(core::Symbols::Magic()));
                     auto fun = cctx.newTemporary(core::Names::statTemp());
@@ -874,13 +874,13 @@ BasicBlock *CFGBuilder::walk(CFGContext cctx, const ast::ExpressionPtr &what, Ba
 
                 for (auto &exp : s.posArgs()) {
                     LocalRef temp = cctx.newTemporary(core::Names::statTemp());
-                    if (auto *lambda = asArrowLambda(exp)) {
+                    if (auto *lambda = asLambda(exp)) {
                         auto position = cctx.newTemporary(core::Names::statTemp());
                         synthesizeExpr(current, position, exp.loc(),
                                        make_insn<Literal>(core::make_type<core::IntegerLiteralType>(
                                            static_cast<int64_t>(walkedArgs.size()))));
-                        auto type = paramType(position, exp.loc().copyWithZeroLength());
-                        current = walk(cctx.withTarget(temp).withLambdaType(lambda, type), exp, current);
+                        auto type = synthesizeParamType(position, exp.loc().copyWithZeroLength());
+                        current = walk(cctx.withTarget(temp).withTypedLambda({lambda, type}), exp, current);
                     } else {
                         current = walk(cctx.withTarget(temp), exp, current);
                     }
@@ -893,9 +893,9 @@ BasicBlock *CFGBuilder::walk(CFGContext cctx, const ast::ExpressionPtr &what, Ba
                     LocalRef keyTmp = cctx.newTemporary(core::Names::hashTemp());
                     LocalRef valTmp = cctx.newTemporary(core::Names::hashTemp());
                     current = walk(cctx.withTarget(keyTmp), key, current);
-                    if (auto *lambda = asArrowLambda(value)) {
-                        auto type = paramType(keyTmp, value.loc().copyWithZeroLength());
-                        current = walk(cctx.withTarget(valTmp).withLambdaType(lambda, type), value, current);
+                    if (auto *lambda = asLambda(value)) {
+                        auto type = synthesizeParamType(keyTmp, value.loc().copyWithZeroLength());
+                        current = walk(cctx.withTarget(valTmp).withTypedLambda({lambda, type}), value, current);
                     } else {
                         current = walk(cctx.withTarget(valTmp), value, current);
                     }

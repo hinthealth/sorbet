@@ -14,6 +14,6 @@ class LambdaReturnRbiSig
   end
 
   def wrong_return
-    ->(x) { x } # error: Expected `String` but found `Integer` for block result type
+    ->(x) { x } # error: Expected `T.proc.params(arg0: Integer).returns(String)` but found `T.proc.params(arg0: Integer).returns(Integer)` for method result type
   end
 end
