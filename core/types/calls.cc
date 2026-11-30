@@ -4735,7 +4735,14 @@ class Magic_paramType : public IntrinsicMethod {
             return nullptr;
         }
 
-        InlinedVector<const TypeAndOrigins *, 2> sendArgs(args.args.begin() + 4, args.args.end());
+        InlinedVector<TypeAndOrigins, 2> sendArgStore;
+        for (auto it = args.args.begin() + 4; it != args.args.end(); ++it) {
+            sendArgStore.emplace_back((*it)->type.isUntyped() ? Types::bottom() : (*it)->type, (*it)->origins);
+        }
+        InlinedVector<const TypeAndOrigins *, 2> sendArgs;
+        for (const auto &arg : sendArgStore) {
+            sendArgs.emplace_back(&arg);
+        }
         CallLocs sendLocs{args.locs.file, args.locs.call, args.locs.args[0], args.locs.fun, args.locs.args.subspan(4)};
         auto isPrivateOk = true;
         auto suppressErrors = true;
