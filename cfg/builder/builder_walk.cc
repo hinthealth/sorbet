@@ -195,6 +195,15 @@ bool isLambdaTLet(const ast::ExpressionPtr &expr) {
 
 } // namespace
 
+const ast::Send *CFGBuilder::asLambda(const ast::ExpressionPtr &expr) {
+    auto send = ast::cast_tree<ast::Send>(expr);
+    if (send == nullptr || send->fun != core::Names::lambda() || send->hasNonBlockArgs() || send->block() == nullptr ||
+        !isKernelLambda(*send)) {
+        return nullptr;
+    }
+    return send;
+}
+
 void CFGBuilder::jumpToDead(BasicBlock *from, CFG &inWhat, core::LocOffsets loc) {
     auto *db = inWhat.deadBlock();
     if (from != db) {
@@ -804,6 +813,8 @@ BasicBlock *CFGBuilder::walk(CFGContext cctx, const ast::ExpressionPtr &what, Ba
                 ret = walk(cctx, a.expr, current);
             },
             [&](const ast::Send &s) {
+                auto isTypedLambda = cctx.typedLambda.has_value() && cctx.typedLambda->send == &s;
+
                 if (auto special = handleSpecialMethods(cctx, current, s)) {
                     ret = special;
                     return;
@@ -814,18 +825,66 @@ BasicBlock *CFGBuilder::walk(CFGContext cctx, const ast::ExpressionPtr &what, Ba
 
                 LocalRef recv;
 
-                recv = cctx.newTemporary(core::Names::statTemp());
-                current = walk(cctx.withTarget(recv), s.recv, current);
+                recv = cctx.newTemporary(isTypedLambda ? core::Names::magic() : core::Names::statTemp());
+                if (isTypedLambda) {
+                    synthesizeExpr(current, recv, core::LocOffsets::none(), make_insn<Alias>(core::Symbols::Magic()));
+                } else {
+                    current = walk(cctx.withTarget(recv), s.recv, current);
+                }
 
                 // Note that we do not have to include the block in the count here,
                 // as the block is not represented as an arg.
-                const size_t numArgs = s.numNonBlockArgs();
-                auto snd =
-                    Send::make(recv, s.recv.loc(), s.fun, s.funLoc, s.numPosArgs(), !!s.flags.isPrivateOk, numArgs);
+                const size_t numArgs = isTypedLambda ? 1 : s.numNonBlockArgs();
+                auto fun = isTypedLambda ? core::Names::lambdaWithType() : s.fun;
+                auto numPosArgs = isTypedLambda ? 1 : s.numPosArgs();
+                auto isPrivateOk = !isTypedLambda && s.flags.isPrivateOk;
+                auto snd = Send::make(recv, s.recv.loc(), fun, s.funLoc, numPosArgs, isPrivateOk, numArgs);
+                if (isTypedLambda) {
+                    *snd.refs++ = cctx.typedLambda->type;
+                    *snd.locs++ = s.loc.copyWithZeroLength();
+                }
+
+                InlinedVector<pair<LocalRef, core::LocOffsets>, 4> walkedArgs;
+                auto synthesizeParamType = [&](LocalRef key, core::LocOffsets loc) {
+                    auto magic = cctx.newTemporary(core::Names::magic());
+                    synthesizeExpr(current, magic, core::LocOffsets::none(), make_insn<Alias>(core::Symbols::Magic()));
+                    auto fun = cctx.newTemporary(core::Names::statTemp());
+                    synthesizeExpr(
+                        current, fun, loc,
+                        make_insn<Literal>(core::make_type<core::NamedLiteralType>(core::Symbols::Symbol(), s.fun)));
+                    auto numPosArgs = cctx.newTemporary(core::Names::statTemp());
+                    synthesizeExpr(current, numPosArgs, loc,
+                                   make_insn<Literal>(core::make_type<core::IntegerLiteralType>(
+                                       static_cast<int64_t>(min<size_t>(walkedArgs.size(), s.numPosArgs())))));
+
+                    auto paramSend = Send::make(magic, loc, core::Names::paramType(), loc, 4 + walkedArgs.size(), false,
+                                                4 + walkedArgs.size());
+                    for (auto arg : {recv, fun, numPosArgs, key}) {
+                        *paramSend.refs++ = arg;
+                        *paramSend.locs++ = loc;
+                    }
+                    for (auto [arg, argLoc] : walkedArgs) {
+                        *paramSend.refs++ = arg;
+                        *paramSend.locs++ = argLoc;
+                    }
+                    auto type = cctx.newTemporary(core::Names::statTemp());
+                    synthesizeExpr(current, type, loc, std::move(paramSend).asInsnPtr());
+                    return type;
+                };
 
                 for (auto &exp : s.posArgs()) {
                     LocalRef temp = cctx.newTemporary(core::Names::statTemp());
-                    current = walk(cctx.withTarget(temp), exp, current);
+                    if (auto *lambda = asLambda(exp)) {
+                        auto position = cctx.newTemporary(core::Names::statTemp());
+                        synthesizeExpr(current, position, exp.loc(),
+                                       make_insn<Literal>(core::make_type<core::IntegerLiteralType>(
+                                           static_cast<int64_t>(walkedArgs.size()))));
+                        auto type = synthesizeParamType(position, exp.loc().copyWithZeroLength());
+                        current = walk(cctx.withTarget(temp).withTypedLambda({lambda, type}), exp, current);
+                    } else {
+                        current = walk(cctx.withTarget(temp), exp, current);
+                    }
+                    walkedArgs.emplace_back(temp, exp.loc());
                     *snd.refs++ = temp;
                     *snd.locs++ = exp.loc();
                 }
@@ -834,7 +893,14 @@ BasicBlock *CFGBuilder::walk(CFGContext cctx, const ast::ExpressionPtr &what, Ba
                     LocalRef keyTmp = cctx.newTemporary(core::Names::hashTemp());
                     LocalRef valTmp = cctx.newTemporary(core::Names::hashTemp());
                     current = walk(cctx.withTarget(keyTmp), key, current);
-                    current = walk(cctx.withTarget(valTmp), value, current);
+                    if (auto *lambda = asLambda(value)) {
+                        auto type = synthesizeParamType(keyTmp, value.loc().copyWithZeroLength());
+                        current = walk(cctx.withTarget(valTmp).withTypedLambda({lambda, type}), value, current);
+                    } else {
+                        current = walk(cctx.withTarget(valTmp), value, current);
+                    }
+                    walkedArgs.emplace_back(keyTmp, key.loc());
+                    walkedArgs.emplace_back(valTmp, value.loc());
                     *snd.refs++ = keyTmp;
                     *snd.refs++ = valTmp;
                     *snd.locs++ = key.loc();

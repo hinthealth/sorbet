@@ -487,6 +487,8 @@ NameDef names[] = {
     {"callWithSplat", "<call-with-splat>"},
     {"callWithBlockPass", "<call-with-block-pass>"},
     {"callWithSplatAndBlockPass", "<call-with-splat-and-block-pass>"},
+    {"paramType", "<param-type>"},
+    {"lambdaWithType", "<lambda-with-type>"},
     {"enumerableToH", "enumerable_to_h"},
     {"blockBreak", "<block-break>"},
     {"stringInterpolate", "<string-interpolate>"},

@@ -274,9 +274,13 @@ bb0[firstDead=-1]():
     <statTemp>$12: T.class_of(Post) = <self>
     <statTemp>$13: Symbol(:run_callback) = :run_callback
     <hashTemp>$14: Symbol(:if) = :if
-    <cfgAlias>$17: T.class_of(Kernel) = alias <C Kernel>
-    <block-pre-call-temp>$18: Sorbet::Private::Static::Void = <cfgAlias>$17: T.class_of(Kernel).lambda()
-    <selfRestore>$19: T.class_of(Post) = <self>
+    <magic>$16: T.class_of(<Magic>) = alias <C <Magic>>
+    <statTemp>$17: Symbol(:before_create) = :before_create
+    <statTemp>$18: Integer(1) = 1
+    <statTemp>$19: NilClass = <magic>$16: T.class_of(<Magic>).<param-type>(<statTemp>$12: T.class_of(Post), <statTemp>$17: Symbol(:before_create), <statTemp>$18: Integer(1), <hashTemp>$14: Symbol(:if), <statTemp>$13: Symbol(:run_callback))
+    <magic>$20: T.class_of(<Magic>) = alias <C <Magic>>
+    <block-pre-call-temp>$21: Sorbet::Private::Static::Void = <magic>$20: T.class_of(<Magic>).<lambda-with-type>(<statTemp>$19: NilClass)
+    <selfRestore>$22: T.class_of(Post) = <self>
     <unconditional> -> bb2
 
 # backedges
@@ -287,14 +291,14 @@ bb1[firstDead=-1]():
 # backedges
 # - bb0
 # - bb5
-bb2[firstDead=-1](<self>: T.class_of(Post), <statTemp>$12: T.class_of(Post), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$18: Sorbet::Private::Static::Void, <selfRestore>$19: T.class_of(Post)):
+bb2[firstDead=-1](<self>: T.class_of(Post), <statTemp>$12: T.class_of(Post), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$21: Sorbet::Private::Static::Void, <selfRestore>$22: T.class_of(Post)):
     # outerLoops: 1
     <block-call> -> (NilClass ? bb5 : bb3)
 
 # backedges
 # - bb2
-bb3[firstDead=4](<statTemp>$12: T.class_of(Post), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$18: Sorbet::Private::Static::Void, <selfRestore>$19: T.class_of(Post)):
-    <hashTemp>$15: T.proc.returns(T.untyped) = Solve<<block-pre-call-temp>$18, lambda>
+bb3[firstDead=4](<statTemp>$12: T.class_of(Post), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$21: Sorbet::Private::Static::Void, <selfRestore>$22: T.class_of(Post)):
+    <hashTemp>$15: T.proc.returns(T.untyped) = Solve<<block-pre-call-temp>$21, lambda>
     <statTemp>$11: T.untyped = <statTemp>$12: T.class_of(Post).before_create(<statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <hashTemp>$15: T.proc.returns(T.untyped))
     <returnMethodTemp>$2: Symbol(:score) = :score
     <finalReturn>: T.noreturn = return <returnMethodTemp>$2: Symbol(:score)
@@ -302,11 +306,11 @@ bb3[firstDead=4](<statTemp>$12: T.class_of(Post), <statTemp>$13: Symbol(:run_cal
 
 # backedges
 # - bb2
-bb5[firstDead=3](<self>: T.class_of(Post), <statTemp>$12: T.class_of(Post), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$18: Sorbet::Private::Static::Void, <selfRestore>$19: T.class_of(Post)):
+bb5[firstDead=3](<self>: T.class_of(Post), <statTemp>$12: T.class_of(Post), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$21: Sorbet::Private::Static::Void, <selfRestore>$22: T.class_of(Post)):
     # outerLoops: 1
     <self>: T.class_of(Post) = loadSelf(lambda)
-    <blockReturnTemp>$20: T.untyped = <self>: T.class_of(Post).should_run_callback?()
-    <blockReturnTemp>$22: T.noreturn = blockreturn<lambda> <blockReturnTemp>$20: T.untyped
+    <blockReturnTemp>$23: T.untyped = <self>: T.class_of(Post).should_run_callback?()
+    <blockReturnTemp>$25: T.noreturn = blockreturn<lambda> <blockReturnTemp>$23: T.untyped
     <unconditional> -> bb2
 
 }
@@ -382,9 +386,13 @@ bb0[firstDead=-1]():
     <statTemp>$12: T.class_of(Article) = <self>
     <statTemp>$13: Symbol(:run_callback) = :run_callback
     <hashTemp>$14: Symbol(:if) = :if
-    <cfgAlias>$17: T.class_of(Kernel) = alias <C Kernel>
-    <block-pre-call-temp>$18: Sorbet::Private::Static::Void = <cfgAlias>$17: T.class_of(Kernel).lambda()
-    <selfRestore>$19: T.class_of(Article) = <self>
+    <magic>$16: T.class_of(<Magic>) = alias <C <Magic>>
+    <statTemp>$17: Symbol(:before_create) = :before_create
+    <statTemp>$18: Integer(1) = 1
+    <statTemp>$19: NilClass = <magic>$16: T.class_of(<Magic>).<param-type>(<statTemp>$12: T.class_of(Article), <statTemp>$17: Symbol(:before_create), <statTemp>$18: Integer(1), <hashTemp>$14: Symbol(:if), <statTemp>$13: Symbol(:run_callback))
+    <magic>$20: T.class_of(<Magic>) = alias <C <Magic>>
+    <block-pre-call-temp>$21: Sorbet::Private::Static::Void = <magic>$20: T.class_of(<Magic>).<lambda-with-type>(<statTemp>$19: NilClass)
+    <selfRestore>$22: T.class_of(Article) = <self>
     <unconditional> -> bb2
 
 # backedges
@@ -395,14 +403,14 @@ bb1[firstDead=-1]():
 # backedges
 # - bb0
 # - bb5
-bb2[firstDead=-1](<self>: T.class_of(Article), <statTemp>$12: T.class_of(Article), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$18: Sorbet::Private::Static::Void, <selfRestore>$19: T.class_of(Article)):
+bb2[firstDead=-1](<self>: T.class_of(Article), <statTemp>$12: T.class_of(Article), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$21: Sorbet::Private::Static::Void, <selfRestore>$22: T.class_of(Article)):
     # outerLoops: 1
     <block-call> -> (NilClass ? bb5 : bb3)
 
 # backedges
 # - bb2
-bb3[firstDead=4](<statTemp>$12: T.class_of(Article), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$18: Sorbet::Private::Static::Void, <selfRestore>$19: T.class_of(Article)):
-    <hashTemp>$15: T.proc.returns(T.untyped) = Solve<<block-pre-call-temp>$18, lambda>
+bb3[firstDead=4](<statTemp>$12: T.class_of(Article), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$21: Sorbet::Private::Static::Void, <selfRestore>$22: T.class_of(Article)):
+    <hashTemp>$15: T.proc.returns(T.untyped) = Solve<<block-pre-call-temp>$21, lambda>
     <statTemp>$11: T.untyped = <statTemp>$12: T.class_of(Article).before_create(<statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <hashTemp>$15: T.proc.returns(T.untyped))
     <returnMethodTemp>$2: Symbol(:should_run_callback?) = :should_run_callback?
     <finalReturn>: T.noreturn = return <returnMethodTemp>$2: Symbol(:should_run_callback?)
@@ -410,16 +418,16 @@ bb3[firstDead=4](<statTemp>$12: T.class_of(Article), <statTemp>$13: Symbol(:run_
 
 # backedges
 # - bb2
-bb5[firstDead=8](<self>: T.class_of(Article), <statTemp>$12: T.class_of(Article), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$18: Sorbet::Private::Static::Void, <selfRestore>$19: T.class_of(Article)):
+bb5[firstDead=8](<self>: T.class_of(Article), <statTemp>$12: T.class_of(Article), <statTemp>$13: Symbol(:run_callback), <hashTemp>$14: Symbol(:if), <block-pre-call-temp>$21: Sorbet::Private::Static::Void, <selfRestore>$22: T.class_of(Article)):
     # outerLoops: 1
     <self>: T.class_of(Article) = loadSelf(lambda)
-    <cfgAlias>$23: T.class_of(Article) = alias <C Article>
-    keep_for_ide$22: T.class_of(Article) = <cfgAlias>$23
-    keep_for_ide$22: T.untyped = <keep-alive> keep_for_ide$22
-    <castTemp>$24: T.class_of(Article) = <self>
-    <self>: Article = cast(<castTemp>$24: T.class_of(Article), Article);
-    <blockReturnTemp>$20: T.untyped = <self>: Article.should_run_callback?()
-    <blockReturnTemp>$25: T.noreturn = blockreturn<lambda> <blockReturnTemp>$20: T.untyped
+    <cfgAlias>$26: T.class_of(Article) = alias <C Article>
+    keep_for_ide$25: T.class_of(Article) = <cfgAlias>$26
+    keep_for_ide$25: T.untyped = <keep-alive> keep_for_ide$25
+    <castTemp>$27: T.class_of(Article) = <self>
+    <self>: Article = cast(<castTemp>$27: T.class_of(Article), Article);
+    <blockReturnTemp>$23: T.untyped = <self>: Article.should_run_callback?()
+    <blockReturnTemp>$28: T.noreturn = blockreturn<lambda> <blockReturnTemp>$23: T.untyped
     <unconditional> -> bb2
 
 }

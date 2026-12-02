@@ -183,6 +183,14 @@ Errors: 11
    "strict": "True",
    "min_error_level": "Strict",
    "source_size": 43
+  },
+  {
+   "path": "test/cli/track-untyped/e.rb",
+   "sigil": "True",
+   "strict": "True",
+   "min_error_level": "Strong",
+   "untyped_usages": 1,
+   "source_size": 294
   }
  ]
 }
@@ -369,6 +377,13 @@ Errors: 11
    "strict": "True",
    "min_error_level": "Strict",
    "source_size": 43
+  },
+  {
+   "path": "test/cli/track-untyped/e.rb",
+   "sigil": "True",
+   "strict": "True",
+   "min_error_level": "Strong",
+   "source_size": 294
   }
  ]
 }
@@ -557,6 +572,14 @@ Errors: 11
    "strict": "True",
    "min_error_level": "Strict",
    "source_size": 43
+  },
+  {
+   "path": "test/cli/track-untyped/e.rb",
+   "sigil": "True",
+   "strict": "True",
+   "min_error_level": "Strong",
+   "untyped_usages": 1,
+   "source_size": 294
   }
  ]
 }
