@@ -9,8 +9,10 @@ upstream hasn't taken yet and publishes them as gems that
 
 - `master` mirrors sorbet/sorbet. Only GitHub's "Sync fork" touches it. Never commit to it.
 - `hint` (the default branch) is `master` plus our fixes. A ruleset makes every change a pull
-  request, squash-merged, so each fix is one commit. Force-pushes are allowed: rebasing `hint` is
-  how we take upstream updates.
+  request, squash-merged, so each fix is one commit. Repository admins bypass the ruleset to
+  force-push a rebase, which is how we take upstream updates; nobody else can push to `hint`.
+  Take upstream weekly, so each rebase meets only a week of upstream changes; release to hint-api
+  monthly.
 - `fix/<slug>`: one branch per fix, off `master`, so the same commit can also be sent upstream.
 - `release/<upstream version>`: our fixes replayed onto the upstream release hint-api uses, e.g.
   `release/0.6.13616`. Release tags go here.
@@ -54,11 +56,17 @@ platform, so publishing under upstream's exact version would silently keep a sto
 ## Moving to a new upstream version
 
 1. "Sync fork" on `master`.
-2. Rebase `hint` onto `master` and force-push. A fix upstream has merged drops out by itself.
-3. Cut `release/<new upstream>` from the upstream commit for that version (its commit count on
+2. Rebase `hint` onto `master`. A fix upstream has merged drops out by itself. Nothing runs
+   the tests here (the inherited `ci` workflow is inert), so before force-pushing run, in the
+   default debug config, the tests every fix commit adds or changes, plus any test upstream
+   changed in the files a conflict touched. Fold a fix needed by the rebase into that fix's commit
+   (`git commit --fixup`, then `git rebase --autosquash`).
+3. Rebase each open PR into `hint` onto the new `hint` (`git rebase --onto hint <old hint>`) and
+   force-push its branch.
+4. Cut `release/<new upstream>` from the upstream commit for that version (its commit count on
    upstream's master is the last number of the version), cherry-pick the fixes, tag
    `hint-v<new upstream>.1`.
-4. In hint-api, bump the three pins and `sorbet-runtime` together. Dependabot ignores all four
+5. In hint-api, bump the three pins and `sorbet-runtime` together. Dependabot ignores all four
    Sorbet gems, so nothing else will do it.
 
 ## Pitfalls we hit
@@ -68,6 +76,8 @@ platform, so publishing under upstream's exact version would silently keep a sto
   `Integer(0)`, then a segfault on hint-api. Smoke-test a new build with
   `["a"].each { |x| T.reveal_type(x) }` (expect `String`); if it's wrong, `./bazel clean` and
   rebuild.
+- **Tests expect a debug build.** Under `-c opt`, `--track-untyped` drops its `Blames to` lines,
+  so `//test/cli:test_track-untyped` fails. Run `./bazel test` without `-c opt`.
 - **`case/in` bindings are untyped** on the released builds. Code that needs the type uses
   `case/when`, which narrows.
 - **GitHub Packages can't host these gems**: it allows one gem per version, and we publish two
